@@ -1,0 +1,70 @@
+# Portfolio v3 redesign plan
+
+Branch: `redesign/v3` (main stays live and untouched until we merge).
+Design canvas: https://claude.ai/artifact/SM9166uprjfBvFwutm2vHV (boards "Plan · …").
+
+## Direction
+Concepts kept: **1** Shader Portrait, **4** City‑light Portrait, **7** Holo ID Card, **8** Infinite Zoom.
+Dropped: 2 (3D world), 3 (city after dark), 5 (workbench), 6 (compile).
+
+Positioning line: **"Based in Mumbai, working worldwide."**
+Project copy never describes the work by place.
+
+## Design system
+
+### Night (default)
+| Token | Hex | Use |
+|---|---|---|
+| night | #0B0A0F | page background, ~80% |
+| raised | #17151D | cards, panels |
+| paper | #F2EDE4 | primary text |
+| muted | #9C968C | secondary text (7:1 on night) |
+| amber | #FFB547 | the only accent: lights, links, CTA |
+| ember | #FF6B4A | cursor + hover only, ~2% |
+
+### Day (toggle)
+| Token | Hex | Use |
+|---|---|---|
+| paper | #F2EDE4 | background |
+| ink | #15131A | text, portrait dots |
+| brass | #96520A | accent (≈5:1 on paper) |
+| stone | #6B665E | secondary text |
+| ember | #E0502F | cursor + hover |
+
+Holo foil (cards only): amber → ember → #B9A6FF sheen, shown on tilt, never a fill.
+
+### Type
+- Display: Bricolage Grotesque 800 (replaces Syne)
+- Body: Inter (replaces Inter Tight)
+- Labels: JetBrains Mono (kept)
+
+### Rules
+- Every section is dark in Night mode; Day mode flips the whole site.
+- All text is server‑rendered HTML. Canvas/WebGL only decorates (SEO/AEO work stays intact).
+- `prefers-reduced-motion`: every effect has a static end state.
+- Heavy effects load after first paint; DPR capped at 1.5; simpler variants on mobile.
+- Budget: LCP < 2.5s on 4G, CLS 0, no new dependency without a reason written here.
+
+## Sections and build order
+Each section: plan → approval → build → review → commit.
+
+| # | Section | Concept | Status |
+|---|---|---|---|
+| S0 | Foundation: tokens, fonts, Day/Night pill switch, nav, cursor | — | planned |
+| S1 | Hero + first‑visit loader: amber dot portrait, giant name, glitch | 4 + 1 | planned |
+| S2 | How I work: word reveal, scroll‑speed skew, dots fall into skyline | 4 | planned |
+| S3 | Selected work: holo card deck, pinned shuffle, shared‑element open, shader melt | 7 + 1 | planned |
+| S4 | The Lab: infinite zoom, each level an experiment | 8 | planned |
+| S5 | About: ID card on lanyard, flip for stack (replaces Stack) | 7 | planned |
+| S6 | Currently ticker + live GitHub commit | — | planned |
+| S7 | Contact + footer: magnetic buttons, small dot portrait | 4 | planned |
+| S8 | Site‑wide: ⌘K palette, right‑click menu, perf/a11y/SEO pass | — | planned |
+
+## Decisions log
+- 2026‑12‑15 Lab section stays dark; light mode is a switch instead.
+- 2026‑12‑15 Switch = pill in nav with sliding moon/sun knob. Default: system setting, else visitor local time (night 19:00–07:00); choice remembered. Circle‑wipe transition from the switch.
+- 2026‑12‑15 Photo: arms‑folded photo (green wall), background removed, rendered as dots.
+
+## Open
+- Final photo (current one works; a plain dark top would make the face read stronger).
+- New dependencies (npm installs run on Tanish's machine): likely none for S0–S2.
