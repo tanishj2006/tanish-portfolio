@@ -293,6 +293,117 @@
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
+ * HERO (S1)
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+/* Giant name: faint by design; the sr-only half of the <h1> carries meaning.
+ * Height-bound too, so both lines fit a short laptop window. */
+.hero-name {
+  font-size: clamp(4.25rem, min(21vw, 30vh), 17rem);
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+  color: color-mix(in oklab, var(--color-chalk) 14%, transparent);
+}
+
+/* Letter glitch (from concept 1): two accent slices flick sideways on hover. */
+.glitch-char {
+  position: relative;
+  display: inline-block;
+}
+.glitch-char::before,
+.glitch-char::after {
+  content: attr(data-char);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.glitch-char::before {
+  color: var(--color-signal);
+  clip-path: inset(16% 0 54% 0);
+}
+.glitch-char::after {
+  color: var(--color-ember);
+  clip-path: inset(58% 0 12% 0);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .glitch-char:hover::before {
+    animation: glitch-a 340ms steps(3, end) both;
+  }
+  .glitch-char:hover::after {
+    animation: glitch-b 340ms steps(3, end) both;
+  }
+}
+@keyframes glitch-a {
+  0% { opacity: 1; transform: translateX(-0.07em); }
+  50% { opacity: 1; transform: translateX(0.09em); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+@keyframes glitch-b {
+  0% { opacity: 1; transform: translateX(0.08em); }
+  50% { opacity: 1; transform: translateX(-0.06em); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+
+/* Tagline swaps with the theme. display:none also hides the other line from
+ * screen readers, so only one is ever announced. */
+.tagline-day,
+[data-theme="day"] .tagline-night {
+  display: none;
+}
+[data-theme="day"] .tagline-day {
+  display: inline;
+}
+
+/* Portrait placement. --pw follows the data image's aspect (128x214).
+ * --head is the head centre as a fraction of the crop width: the photo leans
+ * left, so anchoring on the head (not the box) keeps the face where we want
+ * it and lets the elbow side run to the right. */
+.hero-portrait {
+  --ph: min(62dvh, 34rem);
+  --pw: calc(var(--ph) * 0.598);
+  --head: 0.423;
+  position: relative;
+  z-index: 1;
+  width: var(--pw);
+  height: var(--ph);
+  margin: 2.5rem auto 0;
+  translate: calc((0.5 - var(--head)) * var(--pw)) 0;
+  pointer-events: none;
+}
+@media (width >= 64rem) {
+  .hero-portrait {
+    --ph: min(86dvh, 60rem);
+    position: absolute;
+    bottom: 0;
+    left: calc(70% - var(--head) * var(--pw));
+    margin: 0;
+    translate: none;
+  }
+}
+@media (width >= 80rem) {
+  .hero-portrait {
+    left: calc(64% - var(--head) * var(--pw));
+  }
+}
+
+/* Counter shows only during the first-visit intro, then fades away. */
+.dot-portrait-counter {
+  position: absolute;
+  right: 0;
+  bottom: 1.25rem;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+.dot-portrait[data-intro="scatter"] .dot-portrait-counter {
+  opacity: 1;
+}
+.dot-portrait[data-loaded="true"] .dot-portrait-counter {
+  opacity: 0;
+  transition-delay: 300ms;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
  * LENIS
  * Verbatim from lenis/dist/lenis.css (v1.3.x), inlined rather than @import-ed
  * so the build never depends on node_modules CSS resolution.

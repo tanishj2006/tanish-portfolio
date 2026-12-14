@@ -9,30 +9,27 @@
 export const BUILD_VERSION = "V2.0.0";
 
 export const hero = {
-  act: "ACT I",
-  actTitle: "Intro",
-  index: "001",
-  place: "MUMBAI, IN",
-  zone: "Asia/Kolkata",
-  zoneLabel: "IST",
-  status: "AVAILABLE FOR COLLABORATION // Q4",
+  /** Visually hidden half of the <h1>; the visible half is the giant name. */
+  role: "full-stack developer",
+  eyebrow: "Based in Mumbai · Working worldwide",
 
-  // Line breaks are authored, not computed. A brutalist headline is a typeset
-  // object: the designer picks where it breaks, and fixed breaks mean no
-  // re-split and no reflow on resize. The longest line governs the fluid size,
-  // so if you edit these, re-check for horizontal overflow at 360px.
-  // The accent full stop is appended by Hero.tsx, not written here, so the
-  // last line must NOT carry its own period or it renders "SYSTEMS..".
-  headline: ["FULL STACK", "SYSTEMS"],
+  // The tagline swaps with the theme (CSS, not JS): "after dark" by Night,
+  // "in daylight" by Day. "Shipped" carries the accent.
+  taglineNight: "Built after dark.",
+  taglineDay: "Built in daylight.",
+  taglineAccent: "Shipped",
+  taglineEnd: "properly.",
 
   // Deliberately written to be lifted whole. It is the one sentence on the
   // site that states the entity, the role and the place in plain third
   // person, which is the form a search snippet or an answer engine can quote
-  // without having to assemble it from fragments. The headline above cannot
-  // do that job: "FULL STACK SYSTEMS." is a typographic object, not a claim.
-  // Every item in it is checkable against works.ts; do not add any that is
-  // not.
+  // without having to assemble it from fragments. Every item in it is
+  // checkable against works.ts; do not add any that is not.
   lede: "Tanish Jain is a full-stack developer in Mumbai building Next.js and TypeScript web apps: a lighting catalogue platform, a Zoho Commerce storefront, a bilingual course on the Indian stock market, and AI tools built on Gemini.",
+
+  ctaPrimary: { label: "See the work", href: "#work" },
+  ctaSecondary: { label: "Say hi", href: "#contact" },
+  status: "Available for work",
 } as const;
 
 /** Technical spec card, right column of Act I. */

@@ -1,27 +1,36 @@
 "use client";
-// src/components/sections/Hero.tsx — Act I: The Entry
+// src/components/sections/Hero.tsx — S1: the city-light portrait
 //
-// Full-dvh brutalist masthead: authored headline lines revealed behind
-// overflow masks, over a mono metadata bar.
+// Three layers:
+//   back   the giant name (the <h1>), faint, letters glitch on hover
+//   middle <DotPortrait>, head at ~64% across on desktop, leaning toward the
+//          text column; below the text on phones
+//   front  eyebrow, theme-aware tagline, SEO lede, CTAs, availability
 //
-// Why hand-authored line masks instead of SplitText:
-//   The headline is fluid (clamp on vw), so with SplitText the line breaks
-//   move as the viewport changes and every resize needs a re-split — which
-//   re-measures, re-wraps and can shift layout mid-animation. Fixed breaks
-//   from content.ts are deterministic, survive resize untouched, and are
-//   what a typeset brutalist headline wants anyway. The `line-clip` utility
-//   supplies the mask; GSAP only moves the inner span.
-//
-// No-JS: the inner spans ship translated out of view so GSAP can bring them
-// in without a flash of final position. The <noscript> block below resets
-// them, so the headline is still readable with JavaScript disabled.
+// All text is server-rendered. The portrait only decorates.
+// Motion: masked entrance for the name, fades for the text, and a light
+// scroll parallax (name and portrait drift slower than the page). Under
+// prefers-reduced-motion everything is static at its end state.
 
 import { useRef } from "react";
 import { useGSAPContext } from "@/hooks/useGSAPContext";
 import { gsap } from "@/lib/gsap";
-import { hero, BUILD_VERSION } from "@/lib/content";
-import LocalTime from "@/components/ui/LocalTime";
-import SpecCard from "@/components/ui/SpecCard";
+import { hero } from "@/lib/content";
+import DotPortrait from "@/components/ui/DotPortrait";
+
+const NAME = ["TANISH", "JAIN"] as const;
+
+function GlitchWord({ word }: { word: string }) {
+  return (
+    <>
+      {word.split("").map((ch, i) => (
+        <span key={i} className="glitch-char" data-char={ch}>
+          {ch}
+        </span>
+      ))}
+    </>
+  );
+}
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -32,35 +41,27 @@ export default function Hero() {
       const lines = gsap.utils.toArray<HTMLElement>("[data-hero-line]");
       const fades = gsap.utils.toArray<HTMLElement>("[data-hero-fade]");
 
-      // Every tween below pins `y: 0` alongside `yPercent`, and that is load
-      // bearing. getComputedStyle reports `transform` as a MATRIX, so GSAP
-      // reads the markup's `translateY(115%)` back as `y: 183px,
-      // yPercent: 0` — it cannot tell a percentage from pixels once the
-      // browser has resolved it. A plain `to({ yPercent: 0 })` is then a
-      // no-op against a start state GSAP believes is already 0, and the
-      // headline never leaves its mask. Writing both components explicitly
-      // makes GSAP own the whole transform and zero the stale pixel offset.
+      // Pin both components (y and yPercent) so GSAP owns the whole transform;
+      // see the v2 note: a bare yPercent tween reads the matrix as pixels.
       if (reduced) {
-        // Static, full-contrast end state. No motion, no scroll dependency.
         gsap.set(lines, { yPercent: 0, y: 0 });
         gsap.set(fades, { opacity: 1, y: 0 });
         return;
       }
 
-      const tl = gsap.timeline({
-        defaults: { ease: "expo.out" }, // matches --ease-editorial
-      });
+      gsap
+        .timeline({ defaults: { ease: "expo.out" } })
+        .fromTo(lines, { yPercent: 115, y: 0 }, { yPercent: 0, y: 0, duration: 1.2, stagger: 0.09 })
+        .fromTo(fades, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.07 }, "-=0.8");
 
-      tl.fromTo(
-        lines,
-        { yPercent: 115, y: 0 },
-        { yPercent: 0, y: 0, duration: 1.1, stagger: 0.075 },
-      ).fromTo(
-        fades,
-        { opacity: 0, y: 8 },
-        { opacity: 1, y: 0, duration: 0.8, stagger: 0.06 },
-        "-=0.65",
-      );
+      const scrub = {
+        trigger: root.current,
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+      };
+      gsap.to("[data-hero-name]", { yPercent: 22, ease: "none", scrollTrigger: scrub });
+      gsap.to("[data-hero-portrait]", { y: 80, ease: "none", scrollTrigger: scrub });
     },
     { scope: root, media: true },
   );
@@ -69,115 +70,95 @@ export default function Hero() {
     <header
       ref={root}
       id="hero"
-      // pt is tied to --nav-h rather than a fixed scale step: the masthead is
-      // fixed, so this is the only thing keeping the act marker out from under
-      // it, and a hard-coded value silently breaks if the bar height changes.
-      // It was pt-24/md:pt-28, which pushed the whole column down far enough
-      // that the metadata bar fell below the fold on a laptop viewport.
-      className="relative flex min-h-dvh flex-col justify-between gutter pt-[calc(var(--nav-h)+1rem)] pb-8"
+      className="relative isolate overflow-hidden pt-[var(--nav-h)] lg:min-h-dvh"
     >
       <noscript>
-        {/* Without JS the entrance never runs, so neutralise the start state. */}
         <style>{`[data-hero-line]{transform:none!important}[data-hero-fade]{opacity:1!important;transform:none!important}`}</style>
       </noscript>
 
-      {/* ── Masthead rule ────────────────────────────────────────────── */}
-      <div
-        data-hero-fade
-        className="flex items-baseline justify-between rule-b pb-3 opacity-0"
-        style={{ transform: "translateY(8px)" }}
+      {/* ── Back: the giant name ─────────────────────────────────────── */}
+      <h1
+        data-hero-name
+        className="hero-name relative z-0 gutter pt-6 font-display font-extrabold uppercase select-none lg:absolute lg:inset-x-0 lg:top-[calc(var(--nav-h)+1.25rem)] lg:pt-0"
       >
-        <span className="eyebrow">
-          {hero.act} <span className="text-chalk">/ {hero.actTitle}</span>
+        <span className="sr-only">Tanish Jain, {hero.role}</span>
+        <span className="line-clip" aria-hidden="true">
+          <span data-hero-line className="block whitespace-nowrap" style={{ transform: "translateY(115%)" }}>
+            <GlitchWord word={NAME[0]} />
+          </span>
         </span>
-        <span className="numeric text-label-sm text-signal tracking-eyebrow-wide">
-          {hero.index}
+        <span className="line-clip" aria-hidden="true">
+          <span data-hero-line className="block whitespace-nowrap pl-[0.9em] lg:pl-[1.55em]" style={{ transform: "translateY(115%)" }}>
+            <GlitchWord word={NAME[1]} />
+          </span>
         </span>
-      </div>
+      </h1>
 
-      {/* ── Headline ─────────────────────────────────────────────────── */}
-      {/* Headline and spec card share a row, bottom-aligned. Putting the card
-          beside the headline rather than under it fills the right-hand void
-          without adding a single pixel of height, which matters because the
-          whole hero has to stay above the fold on a short laptop window. */}
-      <div className="my-4 grid items-end gap-8 md:my-6 lg:grid-cols-12 lg:gap-10">
-        <h1
-          className="font-display text-name tracking-brutal font-semibold uppercase lg:col-span-8"
-          // The visible text is the sum of the lines; give AT a clean version.
-          aria-label={hero.headline.join(" ")}
-        >
-          {hero.headline.map((line, i) => (
-            <span key={line} className="line-clip" aria-hidden="true">
-              <span
-                data-hero-line
-                // nowrap is not cosmetic. line-clip is overflow:hidden sized
-                // for one line, so if a line wraps the overflow is not
-                // reflowed, it is clipped away: "FULL STACK" silently
-                // rendered as "FULL" at 1024, 1280 and 1440. The breaks here
-                // are authored in content.ts and must stay authored.
-                className="block whitespace-nowrap"
-                style={{ transform: "translateY(115%)" }}
-              >
-                {line}
-                {/* One accent glyph, on the last line only. At display size it
-                  reads from across the room while costing almost nothing
-                  against the under-5%-of-viewport accent budget, and it
-                  echoes the share card. */}
-                {i === hero.headline.length - 1 && (
-                  <span className="text-signal">.</span>
-                )}
+      {/* ── Front: copy ──────────────────────────────────────────────── */}
+      <div className="pointer-events-none relative z-10 gutter pt-8 lg:flex lg:min-h-[calc(100dvh-var(--nav-h))] lg:flex-col lg:justify-end lg:pt-0 lg:pb-[max(3rem,9vh)]">
+        <div className="pointer-events-auto flex max-w-[34rem] flex-col gap-6 lg:max-w-[25rem] xl:max-w-[33rem]">
+          <p data-hero-fade className="eyebrow opacity-0" style={{ transform: "translateY(10px)" }}>
+            {hero.eyebrow}
+          </p>
+
+          <p
+            data-hero-fade
+            className="font-display text-[clamp(2.75rem,5vw,5rem)] leading-[0.94] font-extrabold tracking-[-0.045em] text-balance text-chalk opacity-0"
+            style={{ transform: "translateY(10px)" }}
+          >
+            <span className="tagline-night">{hero.taglineNight}</span>
+            <span className="tagline-day">{hero.taglineDay}</span>{" "}
+            <span className="text-signal">{hero.taglineAccent}</span> {hero.taglineEnd}
+          </p>
+
+          <p
+            data-hero-fade
+            className="max-w-[32rem] text-[0.9375rem] leading-relaxed text-ash opacity-0"
+            style={{ transform: "translateY(10px)" }}
+          >
+            {hero.lede}
+          </p>
+
+          <div
+            data-hero-fade
+            className="flex flex-wrap items-center gap-3 opacity-0"
+            style={{ transform: "translateY(10px)" }}
+          >
+            <a
+              href={hero.ctaPrimary.href}
+              className="inline-flex h-12 items-center rounded-full bg-signal px-6 text-[0.9375rem] font-medium text-signal-contrast transition-transform duration-[--duration-swift] ease-swift hover:-translate-y-0.5"
+            >
+              {hero.ctaPrimary.label}
+            </a>
+            <a
+              href={hero.ctaSecondary.href}
+              className="inline-flex h-12 items-center rounded-full border border-rule-strong px-6 text-[0.9375rem] text-chalk transition-colors duration-[--duration-swift] ease-swift hover:border-signal"
+            >
+              {hero.ctaSecondary.label}
+            </a>
+            <span className="ml-1 inline-flex items-center gap-2.5">
+              <span className="relative flex size-2 shrink-0">
+                <span className="absolute inset-0 animate-ping rounded-full bg-signal opacity-60" />
+                <span className="relative size-2 rounded-full bg-signal" />
               </span>
+              <span className="eyebrow text-slate">{hero.status}</span>
             </span>
-          ))}
-        </h1>
-
-        <aside
-          aria-label="Technical specification"
-          // Desktop only. Below lg the grid collapses to one column, so the
-          // card would stack under the headline and push the metadata bar
-          // off the fold on a phone or a tablet in portrait. Everything it
-          // states also appears in the metadata bar or Act IV.
-          className="hidden lg:col-span-4 lg:block"
-        >
-          <SpecCard />
-        </aside>
-      </div>
-
-      {/* ── Lede + metadata ──────────────────────────────────────────── */}
-      <div className="flex flex-col gap-8">
-        <p
-          data-hero-fade
-          className="measure text-lead text-slate opacity-0"
-          style={{ transform: "translateY(8px)" }}
-        >
-          {hero.lede}
-        </p>
-
-        <div
-          data-hero-fade
-          className="flex flex-col gap-3 rule-t pt-3 opacity-0 md:flex-row md:items-center md:justify-between md:gap-6"
-          style={{ transform: "translateY(8px)" }}
-        >
-          <LocalTime
-            timeZone={hero.zone}
-            label={`${hero.place} [${hero.zoneLabel}]`}
-          />
-
-          <span className="flex items-center gap-2.5">
-            {/* Square, not a dot — the pill vocabulary is what we removed.
-                The global prefers-reduced-motion rule stops the pulse. */}
-            <span className="relative flex size-1.5 shrink-0">
-              <span className="absolute inset-0 animate-ping bg-signal opacity-75" />
-              <span className="relative size-1.5 bg-signal" />
-            </span>
-            <span className="eyebrow text-chalk">{hero.status}</span>
-          </span>
-
-          <span className="numeric text-label-sm text-ash tracking-eyebrow-wide">
-            {BUILD_VERSION}
-          </span>
+          </div>
         </div>
       </div>
+
+      {/* ── Middle: the portrait ─────────────────────────────────────── */}
+      <div data-hero-portrait className="hero-portrait">
+        <DotPortrait src="/me/portrait.png" className="absolute inset-0" />
+      </div>
+
+      {/* ── Scroll hint ──────────────────────────────────────────────── */}
+      <span
+        aria-hidden="true"
+        className="eyebrow absolute right-[var(--gutter-lg)] bottom-8 z-10 hidden lg:block"
+      >
+        Scroll ↓
+      </span>
     </header>
   );
 }
