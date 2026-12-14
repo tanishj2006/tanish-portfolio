@@ -50,7 +50,7 @@ Each section: plan → approval → build → review → commit.
 
 | # | Section | Concept | Status |
 |---|---|---|---|
-| S0 | Foundation: tokens, fonts, Day/Night pill switch, nav, cursor | — | planned |
+| S0 | Foundation: tokens, fonts, Day/Night pill switch, nav, cursor | — | built, in review |
 | S1 | Hero + first‑visit loader: amber dot portrait, giant name, glitch | 4 + 1 | planned |
 | S2 | How I work: word reveal, scroll‑speed skew, dots fall into skyline | 4 | planned |
 | S3 | Selected work: holo card deck, pinned shuffle, shared‑element open, shader melt | 7 + 1 | planned |
@@ -68,3 +68,4 @@ Each section: plan → approval → build → review → commit.
 ## Open
 - Final photo (current one works; a plain dark top would make the face read stronger).
 - New dependencies (npm installs run on Tanish's machine): likely none for S0–S2.
+- 2026‑12‑15 S0: grain kept, Night only. Nav: WORK · LAB · ABOUT · CONTACT (LAB → #manifesto, ABOUT → #stack until S4/S5). Theme default = saved choice, else system setting (browsers can't report "no preference", so the local‑time fallback was dropped). Radius scale restored to normal; v2 radius lint rule removed.

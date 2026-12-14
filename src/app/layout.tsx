@@ -8,6 +8,8 @@ import { serializeGraph } from "@/lib/schema";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import Grain from "@/components/layout/Grain";
 import SkipLink from "@/components/layout/SkipLink";
+import CursorRing from "@/components/ui/CursorRing";
+import { THEME_COLOR, themeScript } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -77,8 +79,13 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#080808",
-  colorScheme: "dark",
+  // One entry per system scheme; ThemeToggle rewrites both when the visitor
+  // picks a theme by hand.
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.night },
+    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.day },
+  ],
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({
@@ -87,8 +94,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={fontVariables} suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme="night"
+      className={fontVariables}
+      suppressHydrationWarning
+    >
       <head>
+        {/* Sets data-theme before first paint (saved choice, else system
+            setting), so there is no flash of the wrong palette. It mutates the
+            attribute server-rendered above, hence suppressHydrationWarning. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* Rendered with dangerouslySetInnerHTML rather than as a child
             expression: React escapes text children, which would corrupt the
             JSON. The payload is angle-bracket escaped in serializeGraph().
@@ -105,6 +121,7 @@ export default function RootLayout({
           <div id="main">{children}</div>
         </SmoothScroll>
         <Grain />
+        <CursorRing />
         <Analytics />
       </body>
     </html>

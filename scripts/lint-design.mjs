@@ -1,6 +1,7 @@
 // scripts/lint-design.mjs
 //
-// Enforces the v2 art direction mechanically, because taste does not survive
+// Enforces the art direction mechanically (v3: pills and rounded cards are
+// now part of the language, so the v2 radius ban is gone), because taste does not survive
 // a late-night commit. Run via `npm run lint:design`.
 //
 // Each rule is a regex over src/**. Anything matched is a pattern the brief
@@ -29,11 +30,6 @@ const RULES = [
     why: "Glassmorphism is out. Use a flat bg-ink block with a 1px rule instead.",
   },
   {
-    id: "no-blob-radii",
-    re: /\brounded-(2xl|3xl|4xl|full)\b|border-radius\s*:\s*(1[2-9]|[2-9]\d|\d{3,})px/,
-    why: "Pill/blob geometry. Radii are capped at 4px — prefer rounded-none.",
-  },
-  {
     id: "no-multicolour-gradients",
     re: /\b(bg|from|via|to)-gradient|bg-gradient-to-|linear-gradient\((?![^)]*\b(transparent|currentColor)\b)[^)]*,[^)]*,[^)]*\)/,
     why: "No multi-stop gradients. Two-stop fades to transparent are fine.",
@@ -46,7 +42,7 @@ const RULES = [
   {
     id: "no-v1-palette",
     re: /#0066ff|#00aaff|\b(indigo|violet|purple|fuchsia|sky|cyan)-\d{2,3}\b/i,
-    why: "v1 indigo/blue palette. The only accent is --color-signal.",
+    why: "Off-palette colour. The only accent is --color-signal (amber/brass); ember is for the cursor.",
   },
   {
     id: "no-v1-tokens",

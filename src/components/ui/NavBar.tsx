@@ -1,25 +1,28 @@
 "use client";
-// src/components/ui/NavBar.tsx — The Masthead Bar
+// src/components/ui/NavBar.tsx — v3 masthead
 //
-// Flat #080808, one hairline rule, mono index links. No blur, no shadow, no
-// scroll-triggered restyle: the bar reads the same at every scroll position,
-// which is the point of a masthead.
+// Wordmark left, index centre, live clock + Day/Night switch right. Flat
+// --color-void with one hairline rule; it reads the same at every scroll
+// position.
 //
 // Anchor navigation is handled globally by <SmoothScroll>, which intercepts
 // same-page hash links and routes them through Lenis while honouring each
-// target's scroll-margin-top. So these are plain <a href="#…"> elements — no
-// onClick, and no scrollIntoView() racing the smooth scroller.
+// target's scroll-margin-top. So these are plain <a href="#…"> elements.
+//
+// LAB and ABOUT point at the current Manifesto and Stack sections until the
+// v3 Lab (S4) and About (S5) sections replace them; only the hrefs change then.
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useSmoothScroll } from "@/components/providers/SmoothScroll";
 import { useActiveSection } from "@/hooks/useActiveSection";
-
-const IDENTIFIER = "TANISH JAIN // ENG";
+import LocalTime from "@/components/ui/LocalTime";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 const INDEX = [
   { n: "01", label: "WORK", href: "#work" },
-  { n: "02", label: "STACK", href: "#stack" },
-  { n: "03", label: "CONTACT", href: "#contact" },
+  { n: "02", label: "LAB", href: "#manifesto" },
+  { n: "03", label: "ABOUT", href: "#stack" },
+  { n: "04", label: "CONTACT", href: "#contact" },
 ];
 
 // Hoisted to module scope so the array identity is stable; inline, it would be
@@ -62,9 +65,10 @@ export default function NavBar() {
       >
         <a
           href="#hero"
-          className="eyebrow text-chalk transition-colors duration-[--duration-swift] ease-swift hover:text-signal"
+          aria-label="Tanish Jain, home"
+          className="font-display text-[1.375rem] leading-none font-extrabold tracking-[-0.03em] text-chalk lowercase"
         >
-          {IDENTIFIER}
+          tanish<span className="text-signal">.</span>dev
         </a>
 
         {/* Desktop index */}
@@ -76,42 +80,36 @@ export default function NavBar() {
                 <a
                   href={item.href}
                   aria-current={isActive ? "true" : undefined}
-                  className="group eyebrow inline-flex gap-2"
+                  // Colour only, so the active state cannot shift the bar.
+                  className={`eyebrow transition-colors duration-[--duration-swift] ease-swift hover:text-signal ${
+                    isActive ? "text-signal" : "text-slate"
+                  }`}
                 >
-                  {/* Colour only — nothing here changes box size, so the
-                      active state cannot shift the bar. */}
-                  <span
-                    className={`numeric transition-colors duration-[--duration-swift] ease-swift group-hover:text-signal ${
-                      isActive ? "text-signal" : "text-ash"
-                    }`}
-                  >
-                    {item.n}
-                  </span>
-                  <span
-                    className={`transition-colors duration-[--duration-swift] ease-swift group-hover:text-chalk ${
-                      isActive ? "text-chalk" : "text-slate"
-                    }`}
-                  >
-                    {"//"} {item.label}
-                  </span>
+                  {item.label}
                 </a>
               </li>
             );
           })}
         </ul>
 
-        {/* Mobile toggle — a word, not a hamburger. Fixed width so the
-            MENU/CLOSE swap cannot nudge the bar. */}
-        <button
-          ref={toggleRef}
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-controls={panelId}
-          className="eyebrow w-[4.5ch] text-right text-chalk md:hidden"
-        >
-          {open ? "CLOSE" : "MENU"}
-        </button>
+        <div className="flex items-center gap-5">
+          <span className="hidden lg:inline">
+            <LocalTime timeZone="Asia/Kolkata" label="IST" />
+          </span>
+          <ThemeToggle />
+          {/* Mobile toggle — a word, not a hamburger. Fixed width so the
+              MENU/CLOSE swap cannot nudge the bar. */}
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls={panelId}
+            className="eyebrow w-[4.5ch] text-right text-chalk md:hidden"
+          >
+            {open ? "CLOSE" : "MENU"}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile overlay.

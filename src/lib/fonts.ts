@@ -1,25 +1,18 @@
 // src/lib/fonts.ts
 //
-// Editorial type pairing, self-hosted by next/font (zero network requests at
-// runtime, zero FOUT, automatic size-adjust fallbacks → no CLS).
+// v3 type pairing, self-hosted by next/font (zero runtime requests, automatic
+// size-adjusted fallbacks, no CLS).
 //
-// Font choices and why:
-//   Syne         — brutalist-editorial grotesque. Clash Display (Fontshare) and
-//                  PP Neue Montreal (commercial) are not on Google Fonts, so they
-//                  cannot be self-hosted via next/font/google. Syne is the closest
-//                  tight, high-contrast, slightly-weird display face that is.
-//   Inter Tight  — Inter's tighter sibling. Narrower sidebearings than Inter,
-//                  which is what makes long editorial paragraphs read as set type
-//                  rather than as UI text.
-//   JetBrains Mono — technical mono for eyebrows, indices, metadata, captions.
-//                  Swap to Geist Mono here if you want something cleaner//narrower;
-//                  both are variable and available on Google Fonts.
+//   Bricolage Grotesque — display. Warm, slightly quirky grotesque with real
+//                         weight at 800; carries the giant name and headlines.
+//   Inter               — body. Neutral and highly legible at small sizes.
+//   JetBrains Mono      — labels, indices, clock, metadata.
 //
-// All three are loaded as variable fonts: one file per family, any weight free.
+// All three load as variable fonts: one file per family, any weight free.
 
-import { Syne, Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 
-export const fontDisplay = Syne({
+export const fontDisplay = Bricolage_Grotesque({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-display-src",
@@ -28,7 +21,7 @@ export const fontDisplay = Syne({
   adjustFontFallback: true,
 });
 
-export const fontSans = Inter_Tight({
+export const fontSans = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-sans-src",
@@ -52,7 +45,7 @@ export const fontVariables = [
 // Why the `-src` suffix: next/font writes the raw family name into whatever
 // variable you name here. globals.css then composes it into the real token:
 //
-//   next/font  ->  --font-display-src: "Syne", "Syne Fallback";
+//   next/font  ->  --font-display-src: "Bricolage Grotesque", "Bricolage Grotesque Fallback";
 //   @theme     ->  --font-display: var(--font-display-src), "Arial Narrow", …;
 //
 // Pointing next/font straight at --font-display would overwrite the @theme

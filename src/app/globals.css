@@ -1,6 +1,6 @@
 /* src/app/globals.css
  * ===========================================================================
- * Portfolio v2 — editorial / brutalist-minimal foundation
+ * Portfolio v3 — warm night, one accent, Day/Night themes
  *
  * Tailwind v4 is CSS-first: there is no tailwind.config.js. Design tokens are
  * declared in @theme below, and Tailwind generates the matching utilities
@@ -15,53 +15,40 @@
  * DESIGN TOKENS
  * ─────────────────────────────────────────────────────────────────────────── */
 @theme {
-  /* --- Surfaces ---------------------------------------------------------
-   * Three flat surfaces. No glass, no blur, no gradient. Depth is expressed
-   * with 1px rules and whitespace, never with elevation or translucency.
-   */
-  --color-void: #080808; /* page floor — stark off-black */
-  --color-ink: #0e0e10; /* raised block — dark graphite */
-  --color-bone: #f4f4f0; /* inverted section — bone white */
-
-  /* --- Rules / hairlines ------------------------------------------------
-   * Deliberately below text-contrast thresholds: these are structure, not
-   * content. Pair with a true 1px width (see .rule-* utilities).
-   */
-  --color-rule: #1c1c1c; /* default hairline on dark   (1.18:1) */
-  --color-rule-strong: #2e2e2e; /* emphasis hairline on dark  (1.47:1) */
-  --color-rule-inverse: #d8d8d2; /* hairline on bone */
-
-  /* --- Type colours ----------------------------------------------------
-   * Contrast measured against --color-void (#080808), sRGB WCAG 2.1:
-   *   chalk  18.37:1  AA/AAA any size
-   *   slate   7.94:1  AA/AAA any size
-   *   ash     4.93:1 on void, 4.75:1 on ink — AA at any size on both
+  /* --- Colour (v3) -----------------------------------------------------
+   * Every colour token points at a --t-* theme variable, defined below the
+   * @theme block for Night (default) and Day. The token NAMES are unchanged
+   * from v2, so components written against void/chalk/signal keep working and
+   * simply pick up the new palette in either mode.
    *
-   * ash was #737373 (4.22:1) until an axe-core pass caught it failing AA on
-   * 128 nodes: the token was documented as large-text-only, then used for
-   * every 10–11px mono eyebrow, index and metadata label on the site. Raising
-   * it clears 4.5:1 at those sizes and is a shift nobody can see. #7a7a7a
-   * was the first attempt and still failed on --color-ink (4.49:1), which is
-   * the stricter surface — the status widget and the work previews sit on it.
-   * Keep ash at or above #7c7c7c so both surfaces pass.
+   * Deliberately NOT `@theme inline`: utilities must read --color-chalk (not
+   * the raw --t-* value) so invert-surface can still remap tokens locally.
+   *
+   *   Night: night #0B0A0F · raised #17151D · paper #F2EDE4 · muted #9C968C
+   *          amber #FFB547 (the one accent) · ember #FF6B4A (cursor/hover)
+   *   Day:   paper #F2EDE4 · ink #15131A · brass #96520A · stone #625D55
+   *          ember #E0502F
+   * Contrast (WCAG 2.1): muted on night ~7:1, amber on night ~11:1,
+   * brass on paper ~5:1, stone on paper ~5.3:1.
    */
-  --color-chalk: #f5f5f5; /* primary */
-  --color-slate: #a3a3a3; /* muted, safe at body size */
-  --color-ash: #7e7e7e; /* muted labels, AA on void and ink */
-  --color-void-text: #0a0a0a; /* primary text when on bone (15.9:1) */
-  --color-void-muted: #525252; /* muted text when on bone (7.09:1) */
+  --color-void: var(--t-void); /* page floor */
+  --color-ink: var(--t-ink); /* raised block: cards, panels */
+  --color-bone: var(--t-bone); /* inverted surface */
 
-  /* --- Accent -----------------------------------------------------------
-   * One colour, used on under ~5% of any viewport: a rule, a single word, a
-   * cursor, a hover state. Never a fill behind text, never a gradient.
-   *   #ff3e00 on void: 5.67:1 -> AA at any text size.
-   *   #ff3e00 on bone: 3.21:1 -> large text (>=24px) and UI borders ONLY.
-   * To switch the whole site to acid lime, change --color-signal to #d4ff00
-   * and --color-signal-contrast to #080808. Nothing else needs to move.
-   */
-  --color-signal: #ff3e00;
-  --color-signal-contrast: #f5f5f5; /* text colour when ON a signal fill */
-  --color-signal-dim: #b32b00; /* pressed/visited, still >=3:1 on void */
+  --color-rule: var(--t-rule);
+  --color-rule-strong: var(--t-rule-strong);
+  --color-rule-inverse: var(--t-rule-inverse);
+
+  --color-chalk: var(--t-chalk); /* primary text */
+  --color-slate: var(--t-slate); /* muted, body size */
+  --color-ash: var(--t-ash); /* labels, AA on void and ink */
+  --color-void-text: var(--t-void-text); /* text on bone */
+  --color-void-muted: var(--t-void-muted); /* muted text on bone */
+
+  --color-signal: var(--t-signal); /* amber by night, brass by day */
+  --color-signal-contrast: var(--t-signal-contrast); /* text ON a signal fill */
+  --color-signal-dim: var(--t-signal-dim); /* accent that is AA on bone */
+  --color-ember: var(--t-ember); /* cursor + hover only, ~2% of a view */
 
   /* --- Families ---------------------------------------------------------- */
   --font-display: var(--font-display-src), "Arial Narrow", system-ui, sans-serif;
@@ -145,20 +132,19 @@
   --tracking-eyebrow: 0.18em;
   --tracking-eyebrow-wide: 0.26em;
 
-  /* --- Radii -------------------------------------------------------------
-   * Hard guardrail against the pill/blob look. Tailwind's whole radius scale
-   * is flattened to 0–4px, so `rounded-3xl` typed out of muscle memory
-   * renders as 4px instead of 24px and cannot wreck the geometry.
+  /* --- Radii -----------------------------------------------------------
+   * v3 restores a normal radius scale: pills (rounded-full) and softly
+   * rounded cards are part of the language now. Hairline sections still use
+   * rounded-none.
    */
-  --radius-none: 0px;
-  --radius-xs: 1px;
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 2px;
-  --radius-xl: 3px;
-  --radius-2xl: 3px;
-  --radius-3xl: 4px;
-  --radius-4xl: 4px;
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
 
   /* --- Motion -----------------------------------------------------------
    * Long, decelerating curves. Nothing bounces; nothing overshoots.
@@ -209,6 +195,101 @@
   :root {
     --text-name: clamp(2.75rem, min(7.5vw, 22vh), 13rem);
   }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * THEMES
+ * <html data-theme="night|day"> is set before first paint by the inline
+ * script in layout.tsx, so there is never a flash of the wrong palette.
+ * ─────────────────────────────────────────────────────────────────────────── */
+:root,
+[data-theme="night"] {
+  color-scheme: dark;
+  --t-void: #0b0a0f;
+  --t-ink: #17151d;
+  --t-bone: #f2ede4;
+  --t-rule: #221f29;
+  --t-rule-strong: #34303c;
+  --t-rule-inverse: #d2cabd;
+  --t-rule-inverse-strong: #b8b0a2;
+  --t-chalk: #f2ede4;
+  --t-slate: #bdb7ad;
+  --t-ash: #9c968c;
+  --t-void-text: #0b0a0f;
+  --t-void-muted: #57524a;
+  --t-signal: #ffb547;
+  --t-signal-contrast: #0b0a0f;
+  --t-signal-dim: #96520a;
+  --t-ember: #ff6b4a;
+}
+
+[data-theme="day"] {
+  color-scheme: light;
+  --t-void: #f2ede4;
+  --t-ink: #e9e3d8;
+  --t-bone: #15131a;
+  --t-rule: #ddd5c8;
+  --t-rule-strong: #c4bbac;
+  --t-rule-inverse: #2e2a35;
+  --t-rule-inverse-strong: #45404d;
+  --t-chalk: #15131a;
+  --t-slate: #4a463f;
+  --t-ash: #625d55;
+  --t-void-text: #f2ede4;
+  --t-void-muted: #b5afa5;
+  --t-signal: #96520a;
+  --t-signal-contrast: #f2ede4;
+  --t-signal-dim: #ffb547;
+  --t-ember: #e0502f;
+  /* Grain is a Night-only texture. */
+  --grain-opacity: 0;
+}
+
+/* Day/Night switch: a circle wipes out from the toggle (View Transitions).
+ * --vt-x/--vt-y/--vt-r are written onto <html> by ThemeToggle just before the
+ * transition starts. Skipped entirely under prefers-reduced-motion. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-wipe 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes theme-wipe {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 0px));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0px));
+  }
+}
+
+/* Toggle knob slides by theme, not by React state, so the server markup is
+ * correct for both modes and hydration never disagrees with the inline script. */
+.theme-knob {
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-theme="day"] .theme-knob {
+  transform: translateX(30px); /* 64px pill − 2px border − 6px padding − 26px knob */
+}
+.theme-icon-day,
+[data-theme="day"] .theme-icon-night {
+  display: none;
+}
+[data-theme="day"] .theme-icon-day {
+  display: block;
+}
+
+/* Cursor ring: hidden until CursorRing confirms a fine pointer and motion. */
+.cursor-ring {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.cursor-ring[data-on="true"] {
+  opacity: 1;
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
@@ -470,10 +551,9 @@ html.lenis body {
   --color-slate: var(--color-void-muted);
   --color-ash: var(--color-void-muted);
   --color-rule: var(--color-rule-inverse);
-  --color-rule-strong: #b8b8b2;
-  /* The accent has to move too. #ff3e00 is 5.67:1 on void but only 3.21:1 on
-   * bone — large-text/UI only, which would fail on the 10px mono labels that
-   * use it. --color-signal-dim is 5.84:1 on bone and clears AA at any size. */
+  --color-rule-strong: var(--t-rule-inverse-strong);
+  /* The accent moves too: amber is unreadable on paper, so on bone the
+   * accent becomes --color-signal-dim (brass by night, amber by day). */
   --color-signal: var(--color-signal-dim);
 }
 
@@ -481,19 +561,17 @@ html.lenis body {
  *
  * invert-surface redeclares the type tokens on its own element, and custom
  * properties inherit, so a dark panel nested inside one would render dark text
- * on a dark background. There is no way to read a shadowed property's original
- * value, so these literals mirror the @theme defaults — keep them in sync if
- * the palette ever moves. ash stays #7e7e7e because that is the value measured
- * to clear AA on ink (4.75:1), the stricter of the two dark surfaces. */
+ * on a dark background. These literals are the Night palette on purpose: the
+ * panel stays dark in both themes. Keep them in sync with [data-theme="night"]. */
 @utility surface-dark {
-  background-color: var(--color-ink);
-  color: #f5f5f5;
-  --color-chalk: #f5f5f5;
-  --color-slate: #a3a3a3;
-  --color-ash: #7e7e7e;
-  --color-rule: #1c1c1c;
-  --color-rule-strong: #2e2e2e;
-  --color-signal: #ff3e00;
+  background-color: #17151d;
+  color: #f2ede4;
+  --color-chalk: #f2ede4;
+  --color-slate: #bdb7ad;
+  --color-ash: #9c968c;
+  --color-rule: #221f29;
+  --color-rule-strong: #34303c;
+  --color-signal: #ffb547;
 }
 
 /* Clip a line of display type for a mask-reveal (GSAP y-translate inside). */
