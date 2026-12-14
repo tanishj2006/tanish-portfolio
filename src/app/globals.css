@@ -433,6 +433,9 @@ html[data-intro="lifting"] .sig-path {
 .dot-portrait-canvas {
   position: absolute;
   pointer-events: none;
+  /* The base layer caps canvas at max-width:100%, which squashed this
+   * deliberately oversized (bleeding) canvas sideways. */
+  max-width: none;
 }
 .dot-portrait-hit {
   position: absolute;

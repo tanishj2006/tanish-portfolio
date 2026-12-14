@@ -157,7 +157,7 @@ export default function Hero() {
 
       {/* ── Middle: the portrait ─────────────────────────────────────── */}
       <div data-hero-portrait className="hero-portrait">
-        <DotPortrait src="/me/portrait.png" photo="/me/photo.webp" className="absolute inset-0" />
+        <DotPortrait src="/me/portrait.png" className="absolute inset-0" />
       </div>
 
       {/* ── Scroll hint ──────────────────────────────────────────────── */}
