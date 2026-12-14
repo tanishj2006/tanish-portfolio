@@ -8,7 +8,8 @@
 //   front  eyebrow, theme-aware tagline, SEO lede, CTAs, availability
 //
 // All text is server-rendered. The portrait only decorates.
-// Motion: masked entrance for the name, fades for the text, and a light
+// Motion: masked entrance for the name, fades for the text (after the
+// signature intro on a first visit), and a light
 // scroll parallax (name and portrait drift slower than the page). Under
 // prefers-reduced-motion everything is static at its end state.
 
@@ -49,10 +50,17 @@ export default function Hero() {
         return;
       }
 
-      gsap
-        .timeline({ defaults: { ease: "expo.out" } })
+      const intro = gsap
+        .timeline({ paused: true, defaults: { ease: "expo.out" } })
         .fromTo(lines, { yPercent: 115, y: 0 }, { yPercent: 0, y: 0, duration: 1.2, stagger: 0.09 })
         .fromTo(fades, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.07 }, "-=0.8");
+
+      // First visit: wait for the signature curtain to start lifting.
+      if (document.documentElement.dataset.intro === "play") {
+        window.addEventListener("tj:intro-done", () => intro.play(), { once: true });
+      } else {
+        intro.play();
+      }
 
       const scrub = {
         trigger: root.current,
@@ -149,7 +157,7 @@ export default function Hero() {
 
       {/* ── Middle: the portrait ─────────────────────────────────────── */}
       <div data-hero-portrait className="hero-portrait">
-        <DotPortrait src="/me/portrait.png" className="absolute inset-0" />
+        <DotPortrait src="/me/portrait.png" photo="/me/photo.webp" className="absolute inset-0" />
       </div>
 
       {/* ── Scroll hint ──────────────────────────────────────────────── */}

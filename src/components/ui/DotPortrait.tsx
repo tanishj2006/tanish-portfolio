@@ -5,50 +5,44 @@
 //
 // Data: /me/portrait.png is a tiny RGBA "data image" made by
 // scripts/make-portrait.py. R = dot size by Night, G = dot size by Day,
-// A = cutout mask. The container's CSS aspect ratio matches the image, so a
-// grid point maps straight onto a pixel.
+// A = cutout mask. /me/photo.webp is the same crop in real colour. The
+// container's CSS aspect ratio matches both, so coordinates map 1:1.
 //
-// Behaviour
-//   - Intro: the dots switch on like city lights, sweeping up from the
-//     bottom (1.4s on a first visit, 0.6s after that). Positions never leave
-//     the figure, so nothing ever reads as a box.
-//   - A solid silhouette in the page colour sits under the dots, so the giant
-//     name passes BEHIND the figure instead of showing through the gaps.
-//   - Pointer: dots are pushed away from the cursor and spring home.
-//     Touch: a tap sends a ripple out from the finger.
-//   - Theme: amber dots by Night (--color-signal), ink by Day (--color-chalk),
-//     each with its own brightness mapping. Repaints on toggle.
-//   - Reduced motion: one static frame. No intro, no physics.
-// Cost: starts after the browser is idle, DPR capped at 1.5, and the rAF loop
-// sleeps whenever nothing is moving or the portrait is off screen.
+// Layers, back to front:
+//   1. silhouette in the page colour (the giant name passes behind him)
+//   2. the dots
+//   3. the lens: under the cursor the dots fade out and the real photo shows
+//      through a soft-edged circle. Touch: a tap opens it for ~1.4s.
+//
+// Intro: the dots switch on like city lights, sweeping up from the bottom.
+// If the signature intro is playing, they wait for 'tj:intro-done' and do the
+// long version (1.4s); otherwise a quick 0.6s.
+// Reduced motion: one static frame, no lens, no intro.
+// Cost: starts when the browser is idle, DPR capped at 1.5, and the rAF loop
+// sleeps whenever nothing is changing or the portrait is off screen.
 
 import { useEffect, useRef } from "react";
 
-type Dot = {
-  hx: number; // home
-  hy: number;
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  delay: number; // intro stagger, 0–0.65
-  n: number; // night size 0–1
-  d: number; // day size 0–1
-};
+type Dot = { x: number; y: number; delay: number; n: number; d: number };
 
-const INTRO_KEY = "tj-intro-seen";
 const INTRO_FIRST_MS = 1400;
 const INTRO_REPEAT_MS = 600;
 const TAU = Math.PI * 2;
 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
+const smooth = (e0: number, e1: number, x: number) => {
+  const t = clamp01((x - e0) / (e1 - e0));
+  return t * t * (3 - 2 * t);
+};
 
 export default function DotPortrait({
   src,
+  photo,
   className = "",
 }: {
   src: string;
+  photo: string;
   className?: string;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -69,31 +63,38 @@ export default function DotPortrait({
     let dots: Dot[] = [];
     let W = 0;
     let H = 0;
+    let dpr = 1;
     let step = 7;
     let color = "#ffb547";
+    let bg = "#0b0a0f";
     let day = false;
     let onScreen = true;
-
-    let mode: "intro" | "done" = "done";
-    let introStart = 0;
-    let introMs = INTRO_FIRST_MS;
-    let bg = "#0b0a0f";
     let mask: HTMLCanvasElement | null = null;
+    let photoImg: HTMLImageElement | null = null;
+    const lensCanvas = document.createElement("canvas");
+    const lctx = lensCanvas.getContext("2d");
 
-    const pointer = { x: -1e4, y: -1e4, inside: false };
+    let mode: "wait" | "intro" | "done" = "wait";
+    let introStart = 0;
+    let introMs = INTRO_REPEAT_MS;
+
+    // Lens: target follows the pointer, state eases toward it.
+    const target = { x: 0, y: 0, on: 0 };
+    const lens = { x: 0, y: 0, amt: 0 };
+    let touchTimer = 0;
+
+    const lensRadius = () => (W < 520 ? 72 : 112);
 
     const readTheme = () => {
       day = root.dataset.theme === "day";
       const cs = getComputedStyle(root);
-      color =
-        cs.getPropertyValue(day ? "--color-chalk" : "--color-signal").trim() ||
-        color;
+      color = cs.getPropertyValue(day ? "--color-chalk" : "--color-signal").trim() || color;
       bg = cs.getPropertyValue("--color-void").trim() || bg;
       buildMask();
     };
 
-    // Silhouette in the page colour, from the data image's alpha. Drawn
-    // scaled with smoothing, so its edge is soft rather than stepped.
+    // Silhouette in the page colour, from the data image's alpha, drawn scaled
+    // with smoothing so its edge is soft rather than stepped.
     const buildMask = () => {
       if (!pixels) return;
       const m = mask ?? document.createElement("canvas");
@@ -101,18 +102,18 @@ export default function DotPortrait({
       m.height = pixels.height;
       const mctx = m.getContext("2d");
       if (!mctx) return;
-      mctx.clearRect(0, 0, m.width, m.height);
-      mctx.fillStyle = bg;
-      mctx.fillRect(0, 0, m.width, m.height);
-      mctx.globalCompositeOperation = "destination-in";
       const a = mctx.createImageData(pixels.width, pixels.height);
-      for (let i = 3; i < a.data.length; i += 4) a.data[i] = pixels.data[i];
-      const tmp = document.createElement("canvas");
-      tmp.width = m.width;
-      tmp.height = m.height;
-      tmp.getContext("2d")?.putImageData(a, 0, 0);
-      mctx.drawImage(tmp, 0, 0);
-      mctx.globalCompositeOperation = "source-over";
+      const hex = bg.replace("#", "");
+      const rgb = hex.length === 6
+        ? [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16))
+        : [11, 10, 15];
+      for (let i = 0; i < a.data.length; i += 4) {
+        a.data[i] = rgb[0];
+        a.data[i + 1] = rgb[1];
+        a.data[i + 2] = rgb[2];
+        a.data[i + 3] = pixels.data[i + 3];
+      }
+      mctx.putImageData(a, 0, 0);
       mask = m;
     };
 
@@ -122,10 +123,14 @@ export default function DotPortrait({
       W = r.width;
       H = r.height;
       if (!W || !H) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const lr = lensRadius();
+      lensCanvas.width = Math.ceil(lr * 2 * dpr);
+      lensCanvas.height = Math.ceil(lr * 2 * dpr);
 
       // Fewer, larger dots on small screens.
       step = W < 520 ? W / 50 : W / 74;
@@ -140,8 +145,9 @@ export default function DotPortrait({
           const i = (v * iw + u) * 4;
           if (px[i + 3] < 128) continue;
           next.push({
-            hx: x, hy: y, x, y, vx: 0, vy: 0,
-            // Bottom first, rising, with a little randomness: lights coming on.
+            x,
+            y,
+            // Bottom first, rising, a little random: lights coming on.
             delay: (1 - y / H) * 0.45 + Math.random() * 0.2,
             n: px[i] / 255,
             d: px[i + 1] / 255,
@@ -151,33 +157,62 @@ export default function DotPortrait({
       dots = next;
     };
 
+    /** Is (x, y) on the figure (with a little tolerance)? */
+    const onFigure = (x: number, y: number) => {
+      if (!pixels || x < 0 || y < 0 || x >= W || y >= H) return false;
+      const u = Math.floor((x / W) * pixels.width);
+      const v = Math.floor((y / H) * pixels.height);
+      return pixels.data[(v * pixels.width + u) * 4 + 3] > 64;
+    };
+
+    const drawLens = (R: number) => {
+      if (!lctx || !photoImg) return;
+      const size = lensCanvas.width / dpr;
+      lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lctx.globalCompositeOperation = "source-over";
+      lctx.clearRect(0, 0, size, size);
+      // Whole photo, offset so the lens window lines up with the portrait.
+      lctx.drawImage(photoImg, -(lens.x - size / 2), -(lens.y - size / 2), W, H);
+      lctx.globalCompositeOperation = "destination-in";
+      const g = lctx.createRadialGradient(size / 2, size / 2, R * 0.45, size / 2, size / 2, R);
+      g.addColorStop(0, "rgba(0,0,0,1)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      lctx.fillStyle = g;
+      lctx.fillRect(0, 0, size, size);
+      ctx.globalAlpha = lens.amt;
+      ctx.drawImage(lensCanvas, lens.x - size / 2, lens.y - size / 2, size, size);
+      ctx.globalAlpha = 1;
+    };
+
     const draw = (T = 1) => {
       ctx.clearRect(0, 0, W, H);
+      if (mode === "wait") return;
+
       if (mask) {
         ctx.globalAlpha = Math.min(1, T * 2);
         ctx.drawImage(mask, 0, 0, W, H);
         ctx.globalAlpha = 1;
       }
+
+      const R = lensRadius() * (0.7 + 0.3 * lens.amt);
+      const useLens = lens.amt > 0.01 && !!photoImg;
       ctx.fillStyle = color;
       ctx.beginPath();
       const half = step / 2;
       for (const p of dots) {
-        const on = T >= 1 ? 1 : easeOut(clamp01((T - p.delay) / 0.35));
-        const r = half * (0.18 + 0.82 * (day ? p.d : p.n)) * on;
+        let k = T >= 1 ? 1 : easeOut(clamp01((T - p.delay) / 0.35));
+        if (useLens) {
+          const dist = Math.hypot(p.x - lens.x, p.y - lens.y);
+          k *= 1 - lens.amt * (1 - smooth(R * 0.55, R * 1.1, dist));
+        }
+        const r = half * (0.18 + 0.82 * (day ? p.d : p.n)) * k;
         if (r < 0.35) continue;
         ctx.moveTo(p.x + r, p.y);
         ctx.arc(p.x, p.y, r, 0, TAU);
       }
       ctx.fill();
-    };
 
-    const finishIntro = () => {
-      mode = "done";
-      for (const p of dots) {
-        p.x = p.hx;
-        p.y = p.hy;
-      }
-      wrap.dataset.loaded = "true";
+      if (useLens) drawLens(R);
     };
 
     const frame = (now: number) => {
@@ -187,36 +222,25 @@ export default function DotPortrait({
       if (mode === "intro") {
         const T = clamp01((now - introStart) / introMs);
         draw(T);
-        if (T >= 1) finishIntro();
+        if (T >= 1) {
+          mode = "done";
+          wrap.dataset.loaded = "true";
+        }
         wake();
         return;
       }
+      if (mode !== "done") return;
 
-      // Physics: spring home, pushed by the pointer.
-      const R = W < 520 ? 60 : 90;
-      let energy = 0;
-      for (const p of dots) {
-        let ax = (p.hx - p.x) * 0.06;
-        let ay = (p.hy - p.y) * 0.06;
-        if (pointer.inside) {
-          const dx = p.x - pointer.x;
-          const dy = p.y - pointer.y;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < R * R) {
-            const d = Math.sqrt(d2) || 1;
-            const f = (1 - d / R) ** 2 * 3.2;
-            ax += (dx / d) * f;
-            ay += (dy / d) * f;
-          }
-        }
-        p.vx = (p.vx + ax) * 0.82;
-        p.vy = (p.vy + ay) * 0.82;
-        p.x += p.vx;
-        p.y += p.vy;
-        energy += Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.hx - p.x) + Math.abs(p.hy - p.y);
-      }
+      lens.x += (target.x - lens.x) * 0.25;
+      lens.y += (target.y - lens.y) * 0.25;
+      lens.amt += (target.on - lens.amt) * 0.14;
       draw();
-      if (pointer.inside || energy > dots.length * 0.02) wake();
+      const moving =
+        Math.abs(target.on - lens.amt) > 0.003 ||
+        (lens.amt > 0.01 &&
+          (Math.abs(target.x - lens.x) > 0.2 || Math.abs(target.y - lens.y) > 0.2));
+      if (moving) wake();
+      else if (target.on === 0) lens.amt = 0;
     };
 
     function wake() {
@@ -224,36 +248,61 @@ export default function DotPortrait({
     }
 
     // ── Input ────────────────────────────────────────────────────────────
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" || reduce) return;
+    const toLocal = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
-      pointer.x = e.clientX - r.left;
-      pointer.y = e.clientY - r.top;
-      const pad = 60;
-      pointer.inside =
-        pointer.x > -pad && pointer.y > -pad && pointer.x < W + pad && pointer.y < H + pad;
-      if (pointer.inside && mode === "done") wake();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || reduce || mode !== "done") return;
+      const p = toLocal(e);
+      const on = onFigure(p.x, p.y) ? 1 : 0;
+      if (on && lens.amt < 0.02) {
+        lens.x = p.x;
+        lens.y = p.y;
+      }
+      target.x = p.x;
+      target.y = p.y;
+      if (on || target.on) {
+        target.on = on;
+        wake();
+      }
     };
     const onDown = (e: PointerEvent) => {
       if (e.pointerType === "mouse" || reduce || mode !== "done") return;
-      const r = canvas.getBoundingClientRect();
-      const ox = e.clientX - r.left;
-      const oy = e.clientY - r.top;
-      const R = 140;
-      for (const p of dots) {
-        const dx = p.x - ox;
-        const dy = p.y - oy;
-        const d = Math.hypot(dx, dy) || 1;
-        if (d < R) {
-          const f = (1 - d / R) * 9;
-          p.vx += (dx / d) * f;
-          p.vy += (dy / d) * f;
-        }
-      }
+      const p = toLocal(e);
+      if (!onFigure(p.x, p.y)) return;
+      lens.x = target.x = p.x;
+      lens.y = target.y = p.y;
+      target.on = 1;
+      window.clearTimeout(touchTimer);
+      touchTimer = window.setTimeout(() => {
+        target.on = 0;
+        wake();
+      }, 1400);
       wake();
     };
 
     // ── Start once the browser is idle, so the text paints first ─────────
+    const begin = (first: boolean) => {
+      if (disposed) return;
+      introMs = first ? INTRO_FIRST_MS : INTRO_REPEAT_MS;
+      mode = "intro";
+      introStart = performance.now();
+      wake();
+    };
+
+    const loadPhoto = () => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = photo;
+      img
+        .decode()
+        .then(() => {
+          if (!disposed) photoImg = img;
+        })
+        .catch(() => undefined);
+    };
+
     const start = async () => {
       const img = new Image();
       img.decoding = "async";
@@ -276,20 +325,19 @@ export default function DotPortrait({
       build();
 
       if (reduce) {
-        finishIntro();
+        mode = "done";
+        wrap.dataset.loaded = "true";
         draw();
         return;
       }
 
-      let seen = false;
-      try {
-        seen = localStorage.getItem(INTRO_KEY) === "1";
-        localStorage.setItem(INTRO_KEY, "1");
-      } catch {}
-      introMs = seen ? INTRO_REPEAT_MS : INTRO_FIRST_MS;
-      mode = "intro";
-      introStart = performance.now();
-      wake();
+      loadPhoto();
+      const intro = root.dataset.intro;
+      if (intro === "play") {
+        window.addEventListener("tj:intro-done", () => begin(true), { once: true });
+      } else {
+        begin(intro === "lifting" || intro === "done");
+      }
     };
 
     let idleId = 0;
@@ -304,7 +352,7 @@ export default function DotPortrait({
     const ro = new ResizeObserver(() => {
       if (!pixels) return;
       build();
-      if (mode !== "done") finishIntro();
+      if (mode === "intro") mode = "done";
       draw();
     });
     ro.observe(wrap);
@@ -329,13 +377,14 @@ export default function DotPortrait({
       cancelAnimationFrame(raf);
       if (idleId) window.cancelIdleCallback(idleId);
       if (timeoutId) window.clearTimeout(timeoutId);
+      window.clearTimeout(touchTimer);
       ro.disconnect();
       io.disconnect();
       mo.disconnect();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
     };
-  }, [src]);
+  }, [src, photo]);
 
   return (
     <div ref={wrapRef} className={`dot-portrait ${className}`} aria-hidden="true">
