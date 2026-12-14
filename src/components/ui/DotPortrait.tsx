@@ -9,8 +9,11 @@
 // grid point maps straight onto a pixel.
 //
 // Behaviour
-//   - First visit: dots fly in from a scatter and assemble while a 000→100
-//     counter runs (~1.5s). Later visits: a quick 0.5s settle.
+//   - Intro: the dots switch on like city lights, sweeping up from the
+//     bottom (1.4s on a first visit, 0.6s after that). Positions never leave
+//     the figure, so nothing ever reads as a box.
+//   - A solid silhouette in the page colour sits under the dots, so the giant
+//     name passes BEHIND the figure instead of showing through the gaps.
 //   - Pointer: dots are pushed away from the cursor and spring home.
 //     Touch: a tap sends a ripple out from the finger.
 //   - Theme: amber dots by Night (--color-signal), ink by Day (--color-chalk),
@@ -28,16 +31,14 @@ type Dot = {
   y: number;
   vx: number;
   vy: number;
-  sx: number; // intro start
-  sy: number;
-  delay: number; // intro stagger, 0–0.35
+  delay: number; // intro stagger, 0–0.65
   n: number; // night size 0–1
   d: number; // day size 0–1
 };
 
 const INTRO_KEY = "tj-intro-seen";
-const INTRO_MS = 1500;
-const SETTLE_MS = 500;
+const INTRO_FIRST_MS = 1400;
+const INTRO_REPEAT_MS = 600;
 const TAU = Math.PI * 2;
 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -52,7 +53,6 @@ export default function DotPortrait({
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const counterRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -74,9 +74,11 @@ export default function DotPortrait({
     let day = false;
     let onScreen = true;
 
-    // intro: "scatter" (first visit), "settle" (repeat), "done"
-    let mode: "scatter" | "settle" | "done" = "done";
+    let mode: "intro" | "done" = "done";
     let introStart = 0;
+    let introMs = INTRO_FIRST_MS;
+    let bg = "#0b0a0f";
+    let mask: HTMLCanvasElement | null = null;
 
     const pointer = { x: -1e4, y: -1e4, inside: false };
 
@@ -86,6 +88,32 @@ export default function DotPortrait({
       color =
         cs.getPropertyValue(day ? "--color-chalk" : "--color-signal").trim() ||
         color;
+      bg = cs.getPropertyValue("--color-void").trim() || bg;
+      buildMask();
+    };
+
+    // Silhouette in the page colour, from the data image's alpha. Drawn
+    // scaled with smoothing, so its edge is soft rather than stepped.
+    const buildMask = () => {
+      if (!pixels) return;
+      const m = mask ?? document.createElement("canvas");
+      m.width = pixels.width;
+      m.height = pixels.height;
+      const mctx = m.getContext("2d");
+      if (!mctx) return;
+      mctx.clearRect(0, 0, m.width, m.height);
+      mctx.fillStyle = bg;
+      mctx.fillRect(0, 0, m.width, m.height);
+      mctx.globalCompositeOperation = "destination-in";
+      const a = mctx.createImageData(pixels.width, pixels.height);
+      for (let i = 3; i < a.data.length; i += 4) a.data[i] = pixels.data[i];
+      const tmp = document.createElement("canvas");
+      tmp.width = m.width;
+      tmp.height = m.height;
+      tmp.getContext("2d")?.putImageData(a, 0, 0);
+      mctx.drawImage(tmp, 0, 0);
+      mctx.globalCompositeOperation = "source-over";
+      mask = m;
     };
 
     const build = () => {
@@ -113,9 +141,8 @@ export default function DotPortrait({
           if (px[i + 3] < 128) continue;
           next.push({
             hx: x, hy: y, x, y, vx: 0, vy: 0,
-            sx: (Math.random() * 1.4 - 0.2) * W,
-            sy: (Math.random() * 1.2 - 0.1) * H,
-            delay: (y / H) * 0.25 + Math.random() * 0.1,
+            // Bottom first, rising, with a little randomness: lights coming on.
+            delay: (1 - y / H) * 0.45 + Math.random() * 0.2,
             n: px[i] / 255,
             d: px[i + 1] / 255,
           });
@@ -124,25 +151,24 @@ export default function DotPortrait({
       dots = next;
     };
 
-    const draw = (alpha = 1) => {
+    const draw = (T = 1) => {
       ctx.clearRect(0, 0, W, H);
-      ctx.globalAlpha = alpha;
+      if (mask) {
+        ctx.globalAlpha = Math.min(1, T * 2);
+        ctx.drawImage(mask, 0, 0, W, H);
+        ctx.globalAlpha = 1;
+      }
       ctx.fillStyle = color;
       ctx.beginPath();
       const half = step / 2;
       for (const p of dots) {
-        const r = half * (0.18 + 0.82 * (day ? p.d : p.n));
+        const on = T >= 1 ? 1 : easeOut(clamp01((T - p.delay) / 0.35));
+        const r = half * (0.18 + 0.82 * (day ? p.d : p.n)) * on;
         if (r < 0.35) continue;
         ctx.moveTo(p.x + r, p.y);
         ctx.arc(p.x, p.y, r, 0, TAU);
       }
       ctx.fill();
-      ctx.globalAlpha = 1;
-    };
-
-    const setCounter = (t: number) => {
-      if (counterRef.current)
-        counterRef.current.textContent = String(Math.round(t * 100)).padStart(3, "0");
     };
 
     const finishIntro = () => {
@@ -151,7 +177,6 @@ export default function DotPortrait({
         p.x = p.hx;
         p.y = p.hy;
       }
-      setCounter(1);
       wrap.dataset.loaded = "true";
     };
 
@@ -159,25 +184,10 @@ export default function DotPortrait({
       raf = 0;
       if (disposed) return;
 
-      if (mode === "scatter") {
-        const T = clamp01((now - introStart) / INTRO_MS);
-        for (const p of dots) {
-          const lt = easeOut(clamp01((T - p.delay) / 0.65));
-          p.x = p.sx + (p.hx - p.sx) * lt;
-          p.y = p.sy + (p.hy - p.sy) * lt;
-        }
-        setCounter(T);
-        draw(0.35 + 0.65 * T);
+      if (mode === "intro") {
+        const T = clamp01((now - introStart) / introMs);
+        draw(T);
         if (T >= 1) finishIntro();
-        wake();
-        return;
-      }
-
-      if (mode === "settle") {
-        const t = easeOut(clamp01((now - introStart) / SETTLE_MS));
-        for (const p of dots) p.y = p.hy + (1 - t) * 14;
-        draw(t);
-        if (t >= 1) finishIntro();
         wake();
         return;
       }
@@ -276,8 +286,8 @@ export default function DotPortrait({
         seen = localStorage.getItem(INTRO_KEY) === "1";
         localStorage.setItem(INTRO_KEY, "1");
       } catch {}
-      mode = seen ? "settle" : "scatter";
-      wrap.dataset.intro = mode;
+      introMs = seen ? INTRO_REPEAT_MS : INTRO_FIRST_MS;
+      mode = "intro";
       introStart = performance.now();
       wake();
     };
@@ -330,9 +340,6 @@ export default function DotPortrait({
   return (
     <div ref={wrapRef} className={`dot-portrait ${className}`} aria-hidden="true">
       <canvas ref={canvasRef} className="absolute inset-0 size-full" />
-      <span className="dot-portrait-counter numeric text-label-sm tracking-eyebrow-wide text-ash">
-        LOADING <span ref={counterRef}>000</span>
-      </span>
     </div>
   );
 }

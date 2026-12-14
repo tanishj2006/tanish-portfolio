@@ -10,6 +10,7 @@ import Grain from "@/components/layout/Grain";
 import SkipLink from "@/components/layout/SkipLink";
 import CursorRing from "@/components/ui/CursorRing";
 import { THEME_COLOR, themeScript } from "@/lib/theme";
+import Script from "next/script";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -103,8 +104,12 @@ export default function RootLayout({
       <head>
         {/* Sets data-theme before first paint (saved choice, else system
             setting), so there is no flash of the wrong palette. It mutates the
-            attribute server-rendered above, hence suppressHydrationWarning. */}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+            attribute server-rendered above, hence suppressHydrationWarning.
+            next/script rather than a raw <script>: React 19 warns about
+            inline scripts rendered from components. */}
+        <Script id="theme-init" strategy="beforeInteractive">
+          {themeScript}
+        </Script>
         {/* Rendered with dangerouslySetInnerHTML rather than as a child
             expression: React escapes text children, which would corrupt the
             JSON. The payload is angle-bracket escaped in serializeGraph().

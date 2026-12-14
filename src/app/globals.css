@@ -376,31 +376,15 @@
     --ph: min(86dvh, 60rem);
     position: absolute;
     bottom: 0;
-    left: calc(70% - var(--head) * var(--pw));
+    left: calc(76% - var(--head) * var(--pw));
     margin: 0;
     translate: none;
   }
 }
 @media (width >= 80rem) {
   .hero-portrait {
-    left: calc(64% - var(--head) * var(--pw));
+    left: calc(72% - var(--head) * var(--pw));
   }
-}
-
-/* Counter shows only during the first-visit intro, then fades away. */
-.dot-portrait-counter {
-  position: absolute;
-  right: 0;
-  bottom: 1.25rem;
-  opacity: 0;
-  transition: opacity 400ms ease;
-}
-.dot-portrait[data-intro="scatter"] .dot-portrait-counter {
-  opacity: 1;
-}
-.dot-portrait[data-loaded="true"] .dot-portrait-counter {
-  opacity: 0;
-  transition-delay: 300ms;
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
