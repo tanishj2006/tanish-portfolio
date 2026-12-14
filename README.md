@@ -9,7 +9,7 @@
 
 An editorial, brutalist, and high-performance developer portfolio built with **Next.js 16**, **React 19**, **Tailwind CSS v4**, **GSAP**, and **Lenis**. Architected with frame-locked digital craft, fluid typography, zero layout shifts, and real-time client telemetry.
 
-[Live Demo](https://tanishj-portfolio.vercel.app/) · [Work Archive](https://tanishj-portfolio.vercel.app/work) · [LinkedIn](https://www.linkedin.com/in/tanish-jain-7b37032bb) · [GitHub](https://github.com/tanishj2006)
+[Live Demo](https://tanishj.dev/) · [Work Archive](https://tanishj.dev/work) · [LinkedIn](https://www.linkedin.com/in/tanish-jain-7b37032bb) · [GitHub](https://github.com/tanishj2006)
 
 ---
 
@@ -204,7 +204,7 @@ tanish-portfolio/
 
 **Tanish Jain** is a full-stack engineer based in Mumbai, India, focused on high-throughput web platforms, distributed backends, and frame-locked digital craft.
 
-- **Portfolio:** [tanishj-portfolio.vercel.app](https://tanishj-portfolio.vercel.app/)
+- **Portfolio:** [tanishj.dev](https://tanishj.dev/)
 - **GitHub:** [@tanishj2006](https://github.com/tanishj2006)
 - **LinkedIn:** [Tanish Jain](https://www.linkedin.com/in/tanish-jain-7b37032bb)
 - **Email:** [tanishj52@gmail.com](mailto:tanishj52@gmail.com)

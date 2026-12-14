@@ -13,10 +13,9 @@
 // means every preview advertises itself as canonical, and the one that is
 // wrong by a character silently tells search engines the real site is a copy.
 //
-// The literal below is correct and confirmed: the Vercel PROJECT is named
-// "tanish-portfolio", but the domain it serves is tanishj-portfolio.vercel.app,
-// with the "j". The preview hostname omits it, which is misleading; do not
-// "fix" the fallback on the strength of a preview URL.
+// The literal below is the custom production domain. On Vercel, step 2 also
+// resolves to it once tanishj.dev is attached to the project, because Vercel
+// picks the shortest custom production domain over the *.vercel.app one.
 
 function resolveSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
@@ -25,7 +24,7 @@ function resolveSiteUrl(): string {
   const vercel = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL;
   if (vercel) return `https://${vercel.replace(/\/$/, "")}`;
 
-  return "https://tanishj-portfolio.vercel.app";
+  return "https://tanishj.dev";
 }
 
 export const SITE_URL = resolveSiteUrl();
