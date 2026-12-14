@@ -428,6 +428,44 @@ html[data-intro="lifting"] .sig-path {
   display: inline;
 }
 
+/* Portrait internals: the canvas bleeds past the figure (sized in JS) so
+ * morphing dots are never clipped; the hit button covers the figure box. */
+.dot-portrait-canvas {
+  position: absolute;
+  pointer-events: none;
+}
+.dot-portrait-hit {
+  position: absolute;
+  inset: 4% 8% 0;
+  pointer-events: auto;
+  border-radius: 40% 40% 8% 8%;
+}
+.dot-portrait-hit:focus-visible {
+  outline: 1px dashed var(--color-signal);
+  outline-offset: 6px;
+}
+.dot-portrait-hint {
+  position: absolute;
+  right: 102%;
+  top: 46%;
+  white-space: nowrap;
+  color: var(--color-signal);
+  opacity: 0;
+  transition: opacity 600ms ease 400ms;
+}
+.dot-portrait[data-loaded="true"] .dot-portrait-hint {
+  opacity: 1;
+}
+@media (width < 64rem) {
+  .dot-portrait-hint {
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: 1rem;
+    translate: -50% 0;
+  }
+}
+
 /* Portrait placement. --pw follows the data image's aspect (128x214).
  * --head is the head centre as a fraction of the crop width: the photo leans
  * left, so anchoring on the head (not the box) keeps the face where we want

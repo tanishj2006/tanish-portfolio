@@ -59,6 +59,7 @@ Each section: plan → approval → build → review → commit.
 | S6 | Currently ticker + live GitHub commit | — | planned |
 | S7 | Contact + footer: magnetic buttons, small dot portrait | 4 | planned |
 | S8 | Site‑wide: ⌘K palette, right‑click menu, perf/a11y/SEO pass | — | planned |
+| S9 | First‑visit intro: "tanish" in a script font, line in from the left edge, swirl out to the right | — | paused, font to pick |
 
 ## Decisions log
 - 2026‑12‑15 Lab section stays dark; light mode is a switch instead.
@@ -72,3 +73,5 @@ Each section: plan → approval → build → review → commit.
 - 2026‑12‑15 S1: tagline "Built after dark / in daylight. Shipped properly."; crop head to waist; first‑visit loader 000→100; SEO lede kept under tagline. Portrait anchored on the head (photo leans left): head at 70% (lg) / 64% (xl). Source photo in assets/me/ (not served); dot data public/me/portrait.png from scripts/make-portrait.py.
 - 2026‑12‑15 S1 revision: portrait further right (72% xl / 76% lg); solid silhouette under dots (name passes behind); scatter + 0→100 counter removed, replaced by "lights on" sweep. Hover now opens a soft lens showing the real colour photo (public/me/photo.webp) instead of scattering. Native cursor hidden; ember dot + ring (text fields keep I‑beam).
 - 2026‑12‑15 Signature intro: first visit only (head script sets data-intro="play"), real signature traced to 10 strokes (src/lib/signature.ts, scripts/trace-signature.py), ~2s draw, curtain lifts when signature done + fonts/portrait/photo loaded (cap 4s), skip with click/Esc/Enter. Reduced motion: no intro.
+- 2026‑12‑15 Hero scenes: click/tap/Enter cycles portrait → real photo (mosaic resolve) → </> → brain → globe → portrait, ~1.15s burst‑and‑swirl morph; "click me" hint only. Hover scatter is back in every dot scene; in the portrait the silhouette gets a soft hole so the name shows through. Photo lens removed. Canvas bleeds past the figure (no clipped "box"). Real‑photo scene is provisional, Tanish to confirm after seeing it.
+- 2026‑12‑15 Signature intro paused and moved to S9 (last). Traced‑signature version rejected; next attempt uses a script font chosen by Tanish.

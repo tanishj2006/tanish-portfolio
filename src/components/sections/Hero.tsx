@@ -1,7 +1,7 @@
 "use client";
 // src/components/sections/Hero.tsx — S1: the city-light portrait
 //
-// Three layers:
+// Three layers (click the portrait to morph it, see DotPortrait):
 //   back   the giant name (the <h1>), faint, letters glitch on hover
 //   middle <DotPortrait>, head at ~64% across on desktop, leaning toward the
 //          text column; below the text on phones

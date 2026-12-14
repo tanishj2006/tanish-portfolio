@@ -9,7 +9,6 @@ import SmoothScroll from "@/components/providers/SmoothScroll";
 import Grain from "@/components/layout/Grain";
 import SkipLink from "@/components/layout/SkipLink";
 import CursorRing from "@/components/ui/CursorRing";
-import SignatureIntro from "@/components/layout/SignatureIntro";
 import { THEME_COLOR, themeScript } from "@/lib/theme";
 import Script from "next/script";
 import "./globals.css";
@@ -125,7 +124,6 @@ export default function RootLayout({
         <SkipLink />
         <SmoothScroll>
           <div id="main">{children}</div>
-          <SignatureIntro />
         </SmoothScroll>
         <Grain />
         <CursorRing />

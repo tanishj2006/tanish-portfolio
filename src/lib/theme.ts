@@ -27,11 +27,10 @@ export const INTRO_KEY = "tj-intro-seen";
  * Runs inline in <head> before first paint. Kept tiny and dependency-free;
  * wrapped in try/catch because localStorage throws in some privacy modes.
  *
- * Also decides the signature intro: first visit, motion allowed ->
- * <html data-intro="play">, which is the only thing that makes the overlay
- * visible. Returning visitors never see it, not even for a frame.
+ * PAUSED: the first-visit intro used to set <html data-intro="play"> here.
+ * It is being redesigned (see docs/redesign-v3.md, S9) and is off until then.
  */
-export const themeScript = `(function(){var d=document.documentElement;try{var s=localStorage.getItem("${THEME_KEY}"),t=s==="day"||s==="night"?s:(window.matchMedia("(prefers-color-scheme: light)").matches?"day":"night");d.dataset.theme=t;if(!localStorage.getItem("${INTRO_KEY}")&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)d.dataset.intro="play";}catch(e){}})();`;
+export const themeScript = `(function(){var d=document.documentElement;try{var s=localStorage.getItem("${THEME_KEY}"),t=s==="day"||s==="night"?s:(window.matchMedia("(prefers-color-scheme: light)").matches?"day":"night");d.dataset.theme=t;}catch(e){}})();`;
 
 /** Applies a theme to the document and the browser chrome colour. */
 export function applyTheme(theme: Theme) {
