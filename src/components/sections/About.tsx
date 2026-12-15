@@ -284,10 +284,14 @@ export default function About() {
       cd.addEventListener("pointerleave", onHoverOut);
 
       // ── Thread leg: the dot becomes the "Available" light ─────────────
+      // Stacked (phones): the card sits well below the copy, so the trip
+      // ends when the card itself is on screen, not when the section top is.
+      const stacked = window.innerWidth < 768;
       const arrive = ScrollTrigger.create({
         trigger: root.current,
         start: "top bottom",
-        end: "top 25%",
+        endTrigger: stacked ? st : root.current,
+        end: stacked ? "center 60%" : "top 25%",
         invalidateOnRefresh: true,
       });
       let lit = false;

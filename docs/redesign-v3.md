@@ -99,3 +99,4 @@ Each section: plan → approval → build → review → commit.
 - Nav highlight fix: useActiveSection now recomputes on scroll (rAF) with a reading line at 1/3 viewport; IntersectionObserver missed top-crossings, so Contact showed ABOUT and Work showed nothing.
 - S8 Part C (mobile, 393px) fixes: S2 hanging bullet (dot travels in the margin), S3 swipe hint + progress dots, S5 short rope/30rem stage on phones + "Swing it · tap to flip" on touch + vertical swipe on card scrolls page (pointercancel never flips), S7 estimator fixed height lg+ only, message box h-36 below lg, availability light centred on first line.
 - Hero (below lg only): TANISH on top, portrait below-left, JAIN beside the head (no overlap), then copy; headline peeks on first screen. Desktop unchanged.
+- Thread on phones: mid-flight leg endpoints are clamped to the screen (<768px) and the S5 trip ends when the ID card is at 60% of the screen, so the dot rides down to the card instead of vanishing.

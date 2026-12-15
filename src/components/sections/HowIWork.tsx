@@ -250,8 +250,19 @@ export default function HowIWork() {
             const Q = leg.point();
             if (!Q) break;
             const e = easeInOut(lp);
+            let qy = Q.y;
+            // Phones: sections are long, so a leg's start can already be
+            // above the screen while its target is still below it. Mid-flight,
+            // hold both ends on screen so the dot rides down the page with
+            // the reader instead of vanishing and reappearing at the target.
+            if (lp < 1 && window.innerWidth < 768) {
+              const top = 84;
+              const bottom = window.innerHeight - 48;
+              y = Math.min(bottom, Math.max(top, y));
+              qy = Math.min(bottom, Math.max(top, qy));
+            }
             x = lerp(x, Q.x, e);
-            y = lerp(y, Q.y, e);
+            y = lerp(y, qy, e);
             docked = !!Q.docked && lp >= 1;
             if (lp < 1) break;
           }
