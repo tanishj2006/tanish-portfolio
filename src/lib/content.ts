@@ -147,8 +147,7 @@ export const about = {
     reach: "Worldwide",
     status: "Available",
   },
-  // Two candidates while Tanish picks; ?photo=b shows the second.
-  photos: { a: "/me/id-a.webp", b: "/me/id-b.webp" },
+  photo: "/me/id.webp",
 } as const;
 
 export const outro = {

@@ -11,10 +11,9 @@
 // The amber thread dot arrives from the Lab and docks as the card's
 // "Available" status light, so it swings with the card.
 //
-// Photo: two candidates while Tanish picks. ?photo=b switches to the second.
 // Reduced motion: the card hangs still, flips without animation, no tilt.
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { RotateCcw } from "lucide-react";
 import { useGSAPContext } from "@/hooks/useGSAPContext";
@@ -26,11 +25,6 @@ import { thread } from "@/lib/thread";
 const SEGMENTS = 12;
 const HOLE_Y = 18; // px from the card's top edge to the lanyard hole
 const MAX_TILT = 6;
-
-// ── Photo candidate, from ?photo=a|b (temporary, until one is chosen) ──────
-const subscribe = () => () => undefined;
-const photoKey = () => (new URLSearchParams(window.location.search).get("photo") === "b" ? "b" : "a");
-const serverPhoto = () => "a" as const;
 
 /** A decorative barcode built from a string, so it is stable across renders. */
 function Barcode({ value }: { value: string }) {
@@ -59,7 +53,6 @@ export default function About() {
   const strap = useRef<SVGPathElement>(null);
   const stitch = useRef<SVGPathElement>(null);
   const [flipped, setFlipped] = useState(false);
-  const photo = useSyncExternalStore(subscribe, photoKey, serverPhoto);
 
   useGSAPContext(
     (ctx) => {
@@ -105,8 +98,9 @@ export default function About() {
         // The card hangs from the last point, turned along the last segment.
         const dx = xs[SEGMENTS] - xs[SEGMENTS - 2];
         const dy = ys[SEGMENTS] - ys[SEGMENTS - 2];
-        const target = -Math.atan2(dx, dy);
-        angle += (target - angle) * 0.35;
+        // Turn along the rope, but never past ±35°, and ease into it.
+        const target = Math.max(-0.61, Math.min(0.61, -Math.atan2(dx, dy)));
+        angle += (target - angle) * 0.2;
         const cw = cd.offsetWidth;
         cd.style.transform = `translate(${xs[SEGMENTS] - cw / 2}px, ${ys[SEGMENTS] - HOLE_Y}px) rotate(${angle}rad)`;
       };
@@ -133,8 +127,8 @@ export default function About() {
       const step = () => {
         for (let i = 1; i <= SEGMENTS; i++) {
           // Damped, and capped so a hard throw stays a swing, not a launch.
-          const vx = Math.max(-32, Math.min(32, (xs[i] - pxs[i]) * 0.985));
-          const vy = Math.max(-32, Math.min(32, (ys[i] - pys[i]) * 0.985));
+          const vx = Math.max(-14, Math.min(14, (xs[i] - pxs[i]) * 0.965));
+          const vy = Math.max(-14, Math.min(14, (ys[i] - pys[i]) * 0.965));
           pxs[i] = xs[i];
           pys[i] = ys[i];
           xs[i] += vx;
@@ -151,8 +145,12 @@ export default function About() {
             tx *= reach / d;
             ty *= reach / d;
           }
-          xs[SEGMENTS] = W / 2 + tx;
-          ys[SEGMENTS] = -4 + ty;
+          // Never above the anchor: the card hangs, it doesn't loop over.
+          ty = Math.max(ty, reach * 0.25);
+          // Follow the cursor with a spring, not a hard pin: smooth, and the
+          // release speed comes out gentle.
+          xs[SEGMENTS] += (W / 2 + tx - xs[SEGMENTS]) * 0.18;
+          ys[SEGMENTS] += (-4 + ty - ys[SEGMENTS]) * 0.18;
         }
         for (let k = 0; k < 14; k++) {
           for (let i = 0; i < SEGMENTS; i++) {
@@ -225,7 +223,11 @@ export default function About() {
         drag.ox = p.x - xs[SEGMENTS];
         drag.oy = p.y - ys[SEGMENTS];
         drag.t = performance.now();
-        cd.setPointerCapture(e.pointerId);
+        try {
+          cd.setPointerCapture(e.pointerId);
+        } catch {
+          // No active pointer (synthetic events): dragging still works.
+        }
         cd.setAttribute("data-dragging", "");
       };
       const onMove = (e: PointerEvent) => {
@@ -262,7 +264,8 @@ export default function About() {
         rx?.(-ny * 2 * MAX_TILT);
         foils.forEach((f) => {
           f.style.backgroundPosition = `${(0.5 - nx) * 100}% ${(0.5 - ny) * 100}%, ${50 + nx * 70}% ${50 + ny * 70}%`;
-          f.style.opacity = "1";
+          // Much subtler than S3: the photo's whites took it too far.
+          f.style.opacity = "0.35";
         });
       };
       const onHoverOut = () => {
@@ -325,8 +328,6 @@ export default function About() {
     { scope: root, media: true },
   );
 
-  const src = about.photos[photo];
-
   return (
     <section ref={root} id="about" aria-labelledby="about-title" className="relative bg-void">
       <div className="gutter pt-24 md:pt-28">
@@ -386,7 +387,7 @@ export default function About() {
                     </div>
                     <div className="id-photo">
                       <Image
-                        src={src}
+                        src={about.photo}
                         alt="Tanish Jain"
                         width={520}
                         height={480}
