@@ -648,6 +648,53 @@ html.lenis body {
   }
 }
 
+/* ── S2 · the amber thread ─────────────────────────────────────────────────
+ * One fixed dot that travels between sections (HowIWork.tsx). `translate`
+ * centres it; JS owns `transform`. Glow by Night only: on paper it muddies. */
+.thread-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--color-signal);
+  /* A tight halo, not an orb (lint: no-glow-orbs). */
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-signal) 16%, transparent),
+    0 0 8px 2px color-mix(in srgb, var(--color-signal) 40%, transparent);
+  translate: -50% -50%;
+  pointer-events: none;
+  will-change: transform;
+}
+html[data-theme="day"] .thread-dot {
+  box-shadow: none;
+}
+.thread-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--color-signal);
+  opacity: 0;
+}
+
+/* Steps dim until the thread reaches them, but only once JS has armed the
+ * list: without JS (or with reduced motion) they are simply readable. */
+.how-steps[data-armed] .how-step {
+  opacity: 0.32;
+  transition: opacity 0.5s var(--ease-editorial, ease);
+}
+.how-steps[data-armed] .how-step[data-on] {
+  opacity: 1;
+}
+.how-step .how-num {
+  transition: color 0.5s ease;
+}
+.how-step[data-on] .how-num {
+  color: var(--color-signal);
+}
+
 /* ───────────────────────────────────────────────────────────────────────────
  * UTILITIES
  * @utility registers these with Tailwind, so they compose with variants

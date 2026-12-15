@@ -9,7 +9,7 @@
 // same-page hash links and routes them through Lenis while honouring each
 // target's scroll-margin-top. So these are plain <a href="#…"> elements.
 //
-// LAB and ABOUT point at the current Manifesto and Stack sections until the
+// LAB and ABOUT point at How I work (S2) and Stack for now, until the
 // v3 Lab (S4) and About (S5) sections replace them; only the hrefs change then.
 
 import { useEffect, useId, useRef, useState } from "react";
@@ -20,7 +20,7 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 
 const INDEX = [
   { n: "01", label: "WORK", href: "#work" },
-  { n: "02", label: "LAB", href: "#manifesto" },
+  { n: "02", label: "LAB", href: "#how-i-work" },
   { n: "03", label: "ABOUT", href: "#stack" },
   { n: "04", label: "CONTACT", href: "#contact" },
 ];

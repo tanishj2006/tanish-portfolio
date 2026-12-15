@@ -6,7 +6,7 @@
 
 import NavBar from "@/components/ui/NavBar";
 import Hero from "@/components/sections/Hero";
-import Manifesto from "@/components/sections/Manifesto";
+import HowIWork from "@/components/sections/HowIWork";
 import Works from "@/components/sections/Works";
 import Currently from "@/components/sections/Currently";
 import Stack from "@/components/sections/Stack";
@@ -18,7 +18,7 @@ export default function Home() {
       <NavBar />
       <main>
         <Hero />      {/* Act I   — The Entry     */}
-        <Manifesto /> {/* Act II  — The Shift     */}
+        <HowIWork />  {/* S2      — How I work    */}
         <Works />     {/* Act III — Selected Works */}
         <Currently /> {/* interstitial: ticker + what is being built now */}
         <Stack />     {/* Act IV  — Technical DNA */}

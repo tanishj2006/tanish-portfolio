@@ -9,6 +9,8 @@
 //   Click  (or tap, or Enter on the button) every dot bursts outward, swirls,
 //          and flies back to rebuild the same portrait (~1.15s).
 //   Intro  the dots switch on like city lights, sweeping up from the bottom.
+//   Thread one chest dot is the start of the amber thread (src/lib/thread.ts).
+//          Its live position is published; once S2 takes it, it is not drawn.
 //
 // Data: /me/portrait.png is a tiny RGBA "data image" (scripts/make-portrait.py)
 // R = dot size by Night, G = dot size by Day, A = cutout mask.
@@ -19,6 +21,7 @@
 // or off screen.
 
 import { useEffect, useRef } from "react";
+import { thread } from "@/lib/thread";
 
 const INTRO_FIRST_MS = 1400;
 const INTRO_REPEAT_MS = 600;
@@ -64,6 +67,7 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
     let dv = new Float32Array(0); // day size 0–1
     let rr = new Float32Array(0); // radius for the current theme
     let lightDelay = new Float32Array(0);
+    let threadIdx = -1;
     let px = new Float32Array(0); // burst position
     let py = new Float32Array(0);
     let cx = new Float32Array(0); // burst control point
@@ -163,6 +167,19 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
         // Bottom first, rising, a little random: lights coming on.
         lightDelay[i] = (1 - hy[i] / H) * 0.45 + Math.random() * 0.2;
       }
+      // The thread dot: a strong dot nearest the chest.
+      threadIdx = -1;
+      let best = Infinity;
+      const tx = W * 0.5;
+      const ty = H * 0.6;
+      for (let i = 0; i < N; i++) {
+        if (nv[i] < 0.45) continue;
+        const d = (hx[i] - tx) ** 2 + (hy[i] - ty) ** 2;
+        if (d < best) {
+          best = d;
+          threadIdx = i;
+        }
+      }
       burst = null;
       backing = 1;
       readTheme();
@@ -195,7 +212,9 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
       // 2. dots
       ctx.fillStyle = color;
       ctx.beginPath();
+      const skip = thread.hidden ? threadIdx : -1;
       for (let i = 0; i < N; i++) {
+        if (i === skip) continue;
         let r = rr[i];
         if (lightsT < 1) r *= easeOut(clamp01((lightsT - lightDelay[i]) / 0.35));
         if (r < 0.35) continue;
@@ -375,6 +394,19 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
     });
     mo.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
+    thread.setAnchor(() => {
+      if (waiting || threadIdx < 0) return null;
+      const r = wrap.getBoundingClientRect();
+      return {
+        x: r.left + px[threadIdx] + ox[threadIdx],
+        y: r.top + py[threadIdx] + oy[threadIdx],
+        r: rr[threadIdx],
+      };
+    });
+    const unsubThread = thread.subscribe(() => {
+      if (!waiting && !raf) draw();
+    });
+
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
 
@@ -389,6 +421,8 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       burstRef.current = () => undefined;
+      thread.setAnchor(null);
+      unsubThread();
     };
   }, [src]);
 

@@ -43,21 +43,25 @@ export const spec = {
   ] as const satisfies readonly (readonly [string, string])[],
 } as const;
 
-export const manifesto = {
-  act: "ACT II",
-  actTitle: "How I Work",
-  index: "002",
-
-  // Scrubbed word by word. ~70 words suits a 250vh pin: long enough for the
-  // scrub to have somewhere to go, short enough to finish before the reader
-  // gives up on the pin.
-  statement: [
-    "I started with Java and C, so I learned about memory and pointers before I learned about components, and that order stuck.",
-    "When I build for the web now I still want to know what's happening underneath, like why a query is slow or what the bundle actually ships.",
-    "Most of what I've built is small, and I'd rather finish one thing *properly* than leave five half done.",
+/** S2 · How I work. Client-facing: what it is like to hire Tanish. */
+export const howIWork = {
+  index: "02",
+  title: "How I work",
+  kicker: "FROM FIRST CALL TO AFTERCARE",
+  // One *accent* word. The thread dot lands just before the first word.
+  statement:
+    "I don't hand over a template. I build the thing your business actually needs, then *stay* to make it grow.",
+  steps: [
+    { n: "01", title: "Listen", line: "Calls, goals, what you sell.", tag: "Discovery" },
+    { n: "02", title: "Design", line: "Layout and look, approved before any code.", tag: "Your sign-off first" },
+    {
+      n: "03",
+      title: "Build",
+      line: "Websites, online stores, dashboards and custom tools. The right stack for the job.",
+      tag: "Next.js · React · Node · Python · WooCommerce · Zoho Commerce",
+    },
+    { n: "04", title: "Ship and stay", line: "Launch, then Search Console, fixes and updates.", tag: "Aftercare" },
   ],
-
-  footer: "HOW I WORK / 01",
 } as const;
 
 export type Token = { text: string; emphasis: boolean };

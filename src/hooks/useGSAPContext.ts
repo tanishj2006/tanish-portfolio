@@ -47,7 +47,7 @@ const QUERIES = {
 };
 
 export function useGSAPContext(
-  setup: (ctx: ContextArg) => void,
+  setup: (ctx: ContextArg) => void | (() => void),
   { scope, deps = [], media = false }: Options = {},
 ) {
   // Keep the latest callback without making it a dependency, so an inline
@@ -59,14 +59,20 @@ export function useGSAPContext(
     const element = scope?.current ?? undefined;
 
     if (!media) {
-      const ctx = gsap.context(() => setupRef.current({}), element);
-      return () => ctx.revert();
+      let cleanup: void | (() => void);
+      const ctx = gsap.context(() => {
+        cleanup = setupRef.current({});
+      }, element);
+      return () => {
+        cleanup?.();
+        ctx.revert();
+      };
     }
 
     const mm = gsap.matchMedia(element);
-    mm.add(QUERIES, (context) => {
-      setupRef.current({ conditions: context.conditions as Conditions });
-    });
+    // A returned function runs when that media condition is torn down
+    // (non-GSAP cleanup: ticker callbacks, attributes, listeners).
+    mm.add(QUERIES, (context) => setupRef.current({ conditions: context.conditions as Conditions }));
     // revert() kills every tween and ScrollTrigger the matchMedia created and
     // restores inline styles, across all matched conditions.
     return () => mm.revert();

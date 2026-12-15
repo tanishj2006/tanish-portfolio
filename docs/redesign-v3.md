@@ -52,7 +52,7 @@ Each section: plan → approval → build → review → commit.
 |---|---|---|---|
 | S0 | Foundation: tokens, fonts, Day/Night pill switch, nav, cursor | — | built, in review |
 | S1 | Hero + first‑visit loader: amber dot portrait, giant name, glitch | 4 + 1 | built, in review |
-| S2 | How I work: word reveal, scroll‑speed skew, dots fall into skyline | 4 | planned |
+| S2 | How I work: amber thread dot falls from the portrait, pinned statement + dot city lighting left→right, steps threaded by the line | 4 | built, in review |
 | S3 | Selected work: holo card deck, pinned shuffle, shared‑element open, shader melt | 7 + 1 | planned |
 | S4 | The Lab: infinite zoom, each level an experiment | 8 | planned |
 | S5 | About: ID card on lanyard, flip for stack (replaces Stack) | 7 | planned |
@@ -77,3 +77,5 @@ Each section: plan → approval → build → review → commit.
 - 2026‑12‑15 Signature intro paused and moved to S9 (last). Traced‑signature version rejected; next attempt uses a script font chosen by Tanish.
 - 2026‑12‑15 Hero scenes revised: real‑photo and brain scenes removed (photo.webp deleted). Now portrait → </> → globe. Both are real 3D: </> is the mono face extruded into three dot layers and gently turns; the globe is latitude + longitude lines of dots, slowly spinning, depth‑shaded. Fixed the squashed figure (base `canvas { max-width:100% }` was capping the bleeding canvas).
 - 2026‑12‑15 Scenes dropped (code + globe didn't land). Final hero interaction: hover scatter, click/tap/Enter = full burst that flies back into the same portrait (~1.15s). "click me" hint removed.
+- 2026‑12‑15 Hero signed off. The red "1 Issue" badge was a hydration warning caused by a browser extension (`bis_skin_checked`), not the site.
+- 2026‑12‑15 S2 built (option C). One chest dot leaves the portrait (src/lib/thread.ts handshake), drops on a scroll‑scrubbed curve and lands before the statement with a ring. Desktop pins ~180vh: words fill, a seeded generic dot skyline (src/lib/skyline.ts, ~300 windows, no landmarks) lights left→right a beat behind. After the pin the dot becomes the head of the amber line beside steps 01–04, lighting each row. Statement leans with scroll speed (max 4°). Mobile: no pin. Reduced motion / high contrast: static, fully lit, no dot. Manifesto section and copy removed; nav LAB → #how-i-work until S4. Plan: the thread continues through later sections, decided per section, ending at the Contact availability dot.
