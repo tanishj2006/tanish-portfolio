@@ -8,8 +8,8 @@
 //   front  eyebrow, theme-aware tagline, SEO lede, CTAs, availability
 //
 // All text is server-rendered. The portrait only decorates.
-// Motion: masked entrance for the name, fades for the text (after the
-// signature intro on a first visit), and a light
+// Motion: masked entrance for the name, fades for the text (CSS, from first
+// paint), and a light
 // scroll parallax (name and portrait drift slower than the page). Under
 // prefers-reduced-motion everything is static at its end state.
 
@@ -38,29 +38,11 @@ export default function Hero() {
 
   useGSAPContext(
     (ctx) => {
-      const reduced = !ctx.conditions?.motion;
-      const lines = gsap.utils.toArray<HTMLElement>("[data-hero-line]");
-      const fades = gsap.utils.toArray<HTMLElement>("[data-hero-fade]");
-
-      // Pin both components (y and yPercent) so GSAP owns the whole transform;
-      // see the v2 note: a bare yPercent tween reads the matrix as pixels.
-      if (reduced) {
-        gsap.set(lines, { yPercent: 0, y: 0 });
-        gsap.set(fades, { opacity: 1, y: 0 });
-        return;
-      }
-
-      const intro = gsap
-        .timeline({ paused: true, defaults: { ease: "expo.out" } })
-        .fromTo(lines, { yPercent: 115, y: 0 }, { yPercent: 0, y: 0, duration: 1.2, stagger: 0.09 })
-        .fromTo(fades, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.07 }, "-=0.8");
-
-      // First visit: wait for the signature curtain to start lifting.
-      if (document.documentElement.dataset.intro === "play") {
-        window.addEventListener("tj:intro-done", () => intro.play(), { once: true });
-      } else {
-        intro.play();
-      }
+      // The entrance (name lines rise, then the copy fades up) is pure CSS
+      // (.hero-in in globals.css) so it starts at first paint instead of
+      // waiting for JavaScript; on a slow phone that was ~3s of blank hero
+      // and a 3.9s LCP. Only the scroll parallax lives here.
+      if (!ctx.conditions?.motion) return;
 
       const scrub = {
         trigger: root.current,
@@ -80,9 +62,6 @@ export default function Hero() {
       id="hero"
       className="relative isolate overflow-hidden pt-[var(--nav-h)] lg:min-h-dvh"
     >
-      <noscript>
-        <style>{`[data-hero-line]{transform:none!important}[data-hero-fade]{opacity:1!important;transform:none!important}`}</style>
-      </noscript>
 
       {/* ── Back: the giant name ─────────────────────────────────────── */}
       <h1
@@ -91,12 +70,12 @@ export default function Hero() {
       >
         <span className="sr-only">Tanish Jain, {hero.role}</span>
         <span className="line-clip" aria-hidden="true">
-          <span data-hero-line className="block whitespace-nowrap" style={{ transform: "translateY(115%)" }}>
+          <span data-hero-line className="block whitespace-nowrap">
             <GlitchWord word={NAME[0]} />
           </span>
         </span>
         <span className="hero-name-2 line-clip" aria-hidden="true">
-          <span data-hero-line className="block whitespace-nowrap pl-[0.9em] lg:pl-[1.55em]" style={{ transform: "translateY(115%)" }}>
+          <span data-hero-line className="block whitespace-nowrap pl-[0.9em] lg:pl-[1.55em]">
             <GlitchWord word={NAME[1]} />
           </span>
         </span>
@@ -105,14 +84,14 @@ export default function Hero() {
       {/* ── Front: copy ──────────────────────────────────────────────── */}
       <div className="hero-copy pointer-events-none relative z-10 gutter pt-8 lg:flex lg:min-h-[calc(100dvh-var(--nav-h))] lg:flex-col lg:justify-end lg:pt-0 lg:pb-[max(3rem,9vh)]">
         <div className="pointer-events-auto flex max-w-[34rem] flex-col gap-6 lg:max-w-[25rem] xl:max-w-[33rem]">
-          <p data-hero-fade className="eyebrow opacity-0" style={{ transform: "translateY(10px)" }}>
+          <p data-hero-fade className="eyebrow">
             {hero.eyebrow}
           </p>
 
           <p
             data-hero-fade
-            className="font-display text-[clamp(2.75rem,5vw,5rem)] leading-[0.94] font-extrabold tracking-[-0.045em] text-balance text-chalk opacity-0"
-            style={{ transform: "translateY(10px)" }}
+            className="font-display text-[clamp(2.75rem,5vw,5rem)] leading-[0.94] font-extrabold tracking-[-0.045em] text-balance text-chalk"
+           
           >
             <span className="tagline-night">{hero.taglineNight}</span>
             <span className="tagline-day">{hero.taglineDay}</span>{" "}
@@ -121,16 +100,16 @@ export default function Hero() {
 
           <p
             data-hero-fade
-            className="max-w-[32rem] text-[0.9375rem] leading-relaxed text-ash opacity-0"
-            style={{ transform: "translateY(10px)" }}
+            className="max-w-[32rem] text-[0.9375rem] leading-relaxed text-ash"
+           
           >
             {hero.lede}
           </p>
 
           <div
             data-hero-fade
-            className="flex flex-wrap items-center gap-3 opacity-0"
-            style={{ transform: "translateY(10px)" }}
+            className="flex flex-wrap items-center gap-3"
+           
           >
             <a
               href={hero.ctaPrimary.href}

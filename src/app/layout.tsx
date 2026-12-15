@@ -129,7 +129,8 @@ export default function RootLayout({
         <Grain />
         <CursorRing />
         <PageCurtain />
-        <Analytics />
+        {/* Only on Vercel: elsewhere its script 404s and logs a console error. */}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );

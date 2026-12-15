@@ -317,6 +317,7 @@ export default function Works() {
                     <Link
                       href={href}
                       onClick={(e) => onCardClick(e, href, work.image)}
+                      aria-label={`Open case study: ${work.title}`}
                       className="group inline-flex h-11 items-center gap-2 rounded-full bg-signal px-5 text-[0.9375rem] font-medium text-signal-contrast transition-transform duration-[--duration-swift] ease-swift hover:-translate-y-0.5"
                     >
                       Open case study

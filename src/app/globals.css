@@ -432,6 +432,12 @@ html[data-intro="lifting"] .sig-path {
  * morphing dots are never clipped; the hit button covers the figure box. */
 .dot-portrait-canvas {
   position: absolute;
+  /* Same box the script sets in px (bleed: 50% each side, 12% top and
+   * bottom), so sizing it after load moves nothing (was CLS 0.116). */
+  left: -50%;
+  top: -12%;
+  width: 200%;
+  height: 124%;
   pointer-events: none;
   /* The base layer caps canvas at max-width:100%, which squashed this
    * deliberately oversized (bleeding) canvas sideways. */
@@ -1540,3 +1546,47 @@ html[data-theme="day"] .id-led[data-lit] {
 }
 
 
+
+/* ── Hero entrance (CSS, so it runs from first paint) ──────────────────────
+ * Name lines rise out of their masks, then the copy fades up in order.
+ * Copy starts at opacity .01, not 0: visually the same, but the browser
+ * counts it as painted, so the headline (the LCP element) is not held back
+ * until the animation ends. Reduced motion: no animation, end state. */
+@keyframes hero-line-in {
+  from {
+    transform: translateY(115%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes hero-fade-in {
+  from {
+    opacity: 0.01;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero-line] {
+    animation: hero-line-in 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+  }
+  .hero-name-2 [data-hero-line] {
+    animation-delay: 0.19s;
+  }
+  [data-hero-fade] {
+    animation: hero-fade-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+  }
+  [data-hero-fade]:nth-child(2) {
+    animation-delay: 0.57s;
+  }
+  [data-hero-fade]:nth-child(3) {
+    animation-delay: 0.64s;
+  }
+  [data-hero-fade]:nth-child(4) {
+    animation-delay: 0.71s;
+  }
+}
