@@ -39,7 +39,7 @@ export const SITE = {
   title: "Tanish Jain, Full-Stack Developer in Mumbai",
   jobTitle: "Full-Stack Developer",
   description:
-    "Full-stack developer in Mumbai. Selected web projects, the tools behind them, and how to get in touch.",
+    "Full-stack developer based in Mumbai, working worldwide. Websites, online stores and web apps for businesses, plus AI and NLP experiments.",
   locale: "en_US",
   url: SITE_URL,
 } as const;

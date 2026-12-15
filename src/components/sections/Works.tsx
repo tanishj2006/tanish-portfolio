@@ -43,7 +43,7 @@ const MAX_TILT = 8;
 const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-export default function Works() {
+export default function Works({ archiveCount }: { archiveCount?: number }) {
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const deck = useRef<HTMLDivElement>(null);
@@ -409,7 +409,7 @@ export default function Works() {
             />
           </span>
           <span className="numeric text-label text-ash tracking-eyebrow">
-            {WORK_COUNT} FEATURED / {ARCHIVE_COUNT} TOTAL
+            {WORK_COUNT} FEATURED / {archiveCount ? String(archiveCount).padStart(2, "0") : ARCHIVE_COUNT} TOTAL
           </span>
         </Link>
       </div>

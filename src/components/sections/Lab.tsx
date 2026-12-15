@@ -23,7 +23,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useGSAPContext } from "@/hooks/useGSAPContext";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { lab } from "@/lib/content";
-import { ARCHIVE_COUNT, ARCHIVE_NAMES } from "@/lib/archive";
+import { ARCHIVE_NAMES } from "@/lib/archive";
 import { thread } from "@/lib/thread";
 import { createScene, type Colors, type Geometry, type Pointer, type SceneName } from "@/lib/labScenes";
 import CornerTicks from "@/components/ui/CornerTicks";
@@ -40,8 +40,12 @@ const smooth = (t: number) => {
 };
 const repoUrl = (name: string) => `https://github.com/tanishj2006/${name}`;
 
-export default function Lab() {
+/** `archive`: live repository names from the server (falls back to the
+ *  static list), so the count here matches the /work archive. */
+export default function Lab({ archive = ARCHIVE_NAMES }: { archive?: string[] }) {
   const root = useRef<HTMLElement>(null);
+  // Read inside the GSAP setup; a ref keeps that setup from re-running.
+  const names = useRef(archive);
   const stage = useRef<HTMLDivElement>(null);
   const scope = useRef<HTMLDivElement>(null);
   const hud = useRef<SVGSVGElement>(null);
@@ -60,7 +64,7 @@ export default function Lab() {
 
       const PF = desktop ? { x: 0.66, y: 0.5 } : { x: 0.5, y: 0.38 };
       const RF = desktop ? 0.17 : 0.2;
-      const scenes = canvases.map((c) => createScene(c.dataset.scene as SceneName, ARCHIVE_NAMES.length));
+      const scenes = canvases.map((c) => createScene(c.dataset.scene as SceneName, names.current.length));
       const c2d = canvases.map((c) => c.getContext("2d"));
       let geos: Geometry[] = [];
       let colors: Colors = { dot: "#f2ede4", accent: "#ffb547", dim: "#34303c" };
@@ -262,7 +266,7 @@ export default function Lab() {
           const t = tip.current;
           if (t) {
             if (star >= 0) {
-              t.textContent = ARCHIVE_NAMES[star] ?? "";
+              t.textContent = names.current[star] ?? "";
               t.style.transform = `translate(${m.x + 14}px, ${m.y - 10}px)`;
               t.style.opacity = "1";
             } else t.style.opacity = "0";
@@ -294,7 +298,7 @@ export default function Lab() {
         m.inside = false;
       };
       const onClick = () => {
-        if (star >= 0 && ARCHIVE_NAMES[star]) window.open(repoUrl(ARCHIVE_NAMES[star]), "_blank", "noopener");
+        if (star >= 0 && names.current[star]) window.open(repoUrl(names.current[star]), "_blank", "noopener");
       };
       sc.addEventListener("pointermove", onMove);
       sc.addEventListener("pointerleave", onLeave);
@@ -401,10 +405,10 @@ export default function Lab() {
                 <span data-lab-end aria-hidden="true" className="ml-[0.14em] inline-block size-[10px]" />
               </h3>
               <p className="text-body text-slate">
-                {ARCHIVE_COUNT} {lab.archive.line}
+                {String(archive.length).padStart(2, "0")} {lab.archive.line}
               </p>
               <ul className="sr-only">
-                {ARCHIVE_NAMES.map((r) => (
+                {archive.map((r) => (
                   <li key={r}>{r}</li>
                 ))}
               </ul>
