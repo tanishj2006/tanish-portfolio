@@ -72,7 +72,7 @@ export default function HowIWork() {
 
       // ── Static: reduced motion, or a reader who asked for contrast ─────
       if (!ctx.conditions?.motion || ctx.conditions?.highContrast) {
-        gsap.set(words, { opacity: 1, "--heat": 0 });
+        gsap.set(words, { opacity: 1, "--heat": "0%" });
         gsap.set(fill.current, { scaleY: 1 });
         rows.forEach((r) => r.setAttribute("data-on", ""));
         setSky(1);
@@ -117,8 +117,8 @@ export default function HowIWork() {
         const at = i * 0.35;
         fillTl
           .fromTo(w, { opacity: WORD_DIM }, { opacity: 1, duration: 0.45, ease: "none" }, at)
-          .fromTo(w, { "--heat": 0 }, { "--heat": 1, duration: 0.45, ease: "power1.in" }, at)
-          .to(w, { "--heat": 0, duration: 0.9, ease: "power1.out" }, at + 0.45);
+          .fromTo(w, { "--heat": "0%" }, { "--heat": "100%", duration: 0.45, ease: "power1.in" }, at)
+          .to(w, { "--heat": "0%", duration: 0.9, ease: "power1.out" }, at + 0.45);
       });
       // Slow drift: the statement rises a little while the city stays put.
       if (desktop) {
@@ -130,7 +130,8 @@ export default function HowIWork() {
         );
       }
       // Hold fully lit for the last stretch of the pin.
-      fillTl.to({}, { duration: fillTl.duration() * 0.15 });
+      // Long enough for the last word to finish cooling back to cream.
+      fillTl.to({}, { duration: Math.max(1.6, fillTl.duration() * 0.15) });
 
       // ── Progress sources for the dot ─────────────────────────────────
       const fall = ScrollTrigger.create({
