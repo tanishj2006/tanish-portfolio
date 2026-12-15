@@ -79,6 +79,7 @@ export default function ThemeToggle() {
       ref={ref}
       type="button"
       role="switch"
+      data-theme-toggle
       aria-checked={isDay}
       aria-label="Day mode"
       title={isDay ? "Switch to night" : "Switch to day"}

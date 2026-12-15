@@ -8,6 +8,8 @@
 
 import Link from "next/link";
 import { ArrowRight, ArrowUp, Mail, MessageCircle } from "lucide-react";
+import { openPalette } from "@/lib/ui";
+import { useIsMac } from "@/hooks/useIsMac";
 import { contact, outro } from "@/lib/content";
 import { useSmoothScroll } from "@/components/providers/SmoothScroll";
 import DotWordmark from "@/components/ui/DotWordmark";
@@ -18,6 +20,7 @@ export function whatsappHref() {
 
 export default function SiteFooter({ cta = false }: { cta?: boolean }) {
   const { scrollTo } = useSmoothScroll();
+  const mod = useIsMac() ? "⌘" : "Ctrl ";
 
   return (
     <footer className="rule-t">
@@ -63,7 +66,15 @@ export default function SiteFooter({ cta = false }: { cta?: boolean }) {
           <span className="tagline-night">Built after dark in Mumbai</span>
           <span className="tagline-day">Built in daylight in Mumbai</span>
         </span>
-        <span className="flex items-center">
+        <span className="flex items-center gap-6">
+          {/* Mouse-and-keyboard screens only: phones have no ⌘K. */}
+          <button
+            type="button"
+            onClick={openPalette}
+            className="on-mouse hidden eyebrow text-ash transition-colors hover:text-signal md:inline"
+          >
+            Press <kbd className="palette-kbd">{mod}K</kbd> to jump anywhere
+          </button>
           <button
             type="button"
             onClick={() => scrollTo(0)}

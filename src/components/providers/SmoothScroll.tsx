@@ -164,7 +164,23 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     } else {
       window.scrollTo(0, 0);
     }
-    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+    // Arriving at "/#work" from another page (palette, footer links): measure
+    // the pins first, then land on the section instead of the top.
+    let raf = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+      const id = window.location.hash.slice(1);
+      const el = id ? document.getElementById(id) : null;
+      if (!el) return;
+      // One more frame: pin spacers from the refresh are in the layout now.
+      // Lenis caches the page height, so resize it first or the jump is
+      // clamped to the old, shorter page.
+      raf = requestAnimationFrame(() => {
+        if (lenis) {
+          lenis.resize();
+          lenis.scrollTo(el, { immediate: true, force: true });
+        } else el.scrollIntoView();
+      });
+    });
     return () => cancelAnimationFrame(raf);
   }, [pathname]);
 

@@ -35,7 +35,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         "Search groundwork from day one: every product is its own indexable page with structured data.",
       ],
       changed:
-        "Customers can now see the full range before they visit and ask for an exact model. The owner manages the catalogue himself, and it is the site I show other businesses first.",
+        "Customers can now see the full range before they visit and ask for an exact model. The owner and I keep the catalogue up to date together, and it is the site I show other businesses first.",
     },
     gallery: [
       {
@@ -122,7 +122,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       problem:
         "People sign rental agreements and contracts they do not fully understand. Pasting one into an AI chat helps, but it also hands names, phone numbers and ID numbers to a third party.",
       built: [
-        "A persona picker (Tenant / Renter, for example), so the contract is read from the user's side of the table.",
+        "A Tenant / Renter persona, so the contract is read from the renter's side of the table, not the landlord's.",
         "A privacy guardrail that finds and removes emails, phone numbers, ID and card numbers in the browser, before anything is sent.",
         "Structured requests to Google Gemini, so the answer comes back in a consistent, readable shape instead of free-form chat.",
       ],

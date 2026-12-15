@@ -10,6 +10,9 @@ import Grain from "@/components/layout/Grain";
 import SkipLink from "@/components/layout/SkipLink";
 import CursorRing from "@/components/ui/CursorRing";
 import PageCurtain from "@/components/layout/PageCurtain";
+import CommandPalette from "@/components/ui/CommandPalette";
+import ContextMenu from "@/components/ui/ContextMenu";
+import Toast from "@/components/ui/Toast";
 import { THEME_COLOR, themeScript } from "@/lib/theme";
 import Script from "next/script";
 import "./globals.css";
@@ -125,7 +128,10 @@ export default function RootLayout({
         <SkipLink />
         <SmoothScroll>
           <div id="main">{children}</div>
+          <CommandPalette />
+          <ContextMenu />
         </SmoothScroll>
+        <Toast />
         <Grain />
         <CursorRing />
         <PageCurtain />
