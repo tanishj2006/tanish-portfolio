@@ -777,7 +777,8 @@ html[data-theme="day"] .work-led[data-lit] {
 /* Warm white-gold foil: a narrow sheen band plus a soft glare at the cursor.
  * Opacity and both background positions are set inline by the tilt handler:
  * var() inside these gradient/position lists broke the CSS build. */
-.work-foil {
+.work-foil,
+.id-foil {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -966,6 +967,169 @@ html[data-theme="day"] .work-led[data-lit] {
   white-space: nowrap;
 }
 
+/* ── S5 · About: the ID card on a lanyard ──────────────────────────────────
+ * The rope is an SVG path and the card a transformed div, both positioned by
+ * the Verlet loop in About.tsx (translate to the rope end, rotate along it,
+ * origin at the lanyard hole). The card is CR80-shaped (54 x 86 mm). */
+.id-stage {
+  position: relative;
+  height: min(46rem, 88vh);
+  min-height: 34rem;
+  touch-action: pan-y;
+}
+.id-rope {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.id-strap {
+  fill: none;
+  stroke: var(--color-rule-strong);
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+.id-stitch {
+  fill: none;
+  stroke: var(--color-signal);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 7;
+  opacity: 0.7;
+}
+.id-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(14rem, 22vw, 17.5rem);
+  aspect-ratio: 54 / 86;
+  transform-origin: 50% 18px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+}
+.id-card[data-dragging] {
+  cursor: grabbing;
+}
+.id-tilt {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.id-flip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease-editorial);
+}
+.id-flip[data-flipped] {
+  transform: rotateY(180deg);
+}
+.id-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem 1rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--color-rule-strong);
+  background: var(--color-ink);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.6);
+}
+.id-back {
+  transform: rotateY(180deg);
+}
+/* The slot the lanyard clip goes through. */
+.id-hole {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 38px;
+  height: 8px;
+  margin-left: -19px;
+  border-radius: 9999px;
+  background: var(--color-void);
+  border: 1px solid var(--color-rule-strong);
+}
+.id-photo {
+  position: relative;
+  aspect-ratio: 13 / 12;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: linear-gradient(160deg, var(--color-rule-strong), var(--color-void));
+}
+.id-photo img {
+  pointer-events: none;
+}
+.id-rows {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-label-sm);
+  letter-spacing: 0.14em;
+}
+.id-rows dt {
+  color: var(--color-ash);
+}
+.id-rows dd {
+  color: var(--color-chalk);
+  text-transform: uppercase;
+}
+.id-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding-top: 0.4rem;
+}
+.id-stack dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-label-sm);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ash);
+}
+.id-stack dd {
+  margin-top: 0.2rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--color-chalk);
+}
+.id-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--color-void);
+  border: 1px solid var(--color-rule-strong);
+}
+.id-led[data-lit] {
+  background: var(--color-signal);
+  border-color: transparent;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-signal) 16%, transparent),
+    0 0 8px 2px color-mix(in srgb, var(--color-signal) 40%, transparent);
+}
+html[data-theme="day"] .id-led[data-lit] {
+  box-shadow: none;
+}
+.id-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
 /* Card -> case study. Above the thread dot (40) and the nav. */
 .page-curtain {
   position: fixed;
@@ -1107,6 +1271,7 @@ html[data-theme="day"] .work-led[data-lit] {
   padding-block: 0.24em;
   margin-block: -0.24em;
 }
+
 
 
 

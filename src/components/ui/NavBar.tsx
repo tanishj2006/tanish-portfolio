@@ -21,7 +21,7 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 const INDEX = [
   { n: "01", label: "WORK", href: "#work" },
   { n: "02", label: "LAB", href: "#lab" },
-  { n: "03", label: "ABOUT", href: "#stack" },
+  { n: "03", label: "ABOUT", href: "#about" },
   { n: "04", label: "CONTACT", href: "#contact" },
 ];
 

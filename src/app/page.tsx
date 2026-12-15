@@ -10,7 +10,7 @@ import HowIWork from "@/components/sections/HowIWork";
 import Works from "@/components/sections/Works";
 import Lab from "@/components/sections/Lab";
 import Currently from "@/components/sections/Currently";
-import Stack from "@/components/sections/Stack";
+import About from "@/components/sections/About";
 import Outro from "@/components/sections/Outro";
 
 export default function Home() {
@@ -22,8 +22,8 @@ export default function Home() {
         <HowIWork />  {/* S2      — How I work    */}
         <Works />     {/* Act III — Selected Works */}
         <Lab />       {/* S4      — The Lab       */}
+        <About />     {/* S5      — About         */}
         <Currently /> {/* interstitial: ticker + what is being built now */}
-        <Stack />     {/* Act IV  — Technical DNA */}
         <Outro />     {/* Act V   — The Close     */}
       </main>
     </>

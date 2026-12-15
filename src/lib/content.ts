@@ -131,12 +131,24 @@ export function tokenize(line: string): Token[] {
     }));
 }
 
-export const stack = {
-  act: "ACT IV",
-  actTitle: "The Stack",
-  index: "004",
-  eyebrow: "02 // THE STACK",
-  statement: "The tools I actually work with, and what each one does.",
+/** S5 · About. Plain words on the left, the ID card on the right. */
+export const about = {
+  index: "05",
+  title: "About",
+  kicker: "WHO'S BEHIND THE DOTS",
+  heading: "The person behind the dots",
+  headingAccent: ".",
+  body: "I'm Tanish, a Computer Engineering student in Mumbai. I build websites, online stores and web apps for businesses as a freelancer, and I spend the rest of my time on AI and NLP experiments.",
+  facts: ["Based in Mumbai · Working worldwide", "B.Tech Computer Engineering", "Available for work"],
+  card: {
+    id: "TJ-2026",
+    role: "Full-stack developer",
+    base: "Mumbai, IN",
+    reach: "Worldwide",
+    status: "Available",
+  },
+  // Two candidates while Tanish picks; ?photo=b shows the second.
+  photos: { a: "/me/id-a.webp", b: "/me/id-b.webp" },
 } as const;
 
 export const outro = {
