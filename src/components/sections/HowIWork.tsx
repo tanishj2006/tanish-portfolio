@@ -13,7 +13,9 @@
 //               01–04, lighting each row as it passes.
 //
 // Scrolling back reverses all of it, including the dot flying home into the
-// portrait. The statement leans (skewY, max 4°) with scroll speed.
+// portrait. Each word warms up like a filament as it lights (dim -> brief
+// amber -> cream) and the statement drifts up ~24px over the pin.
+// (The earlier scroll-speed skew is kept at git tag `s2-skew`.)
 //
 // Mobile: no pin; the same story plays as a plain scrubbed reveal.
 // Reduced motion or prefers-contrast: more: everything static and fully lit,
@@ -27,7 +29,7 @@ import { thread } from "@/lib/thread";
 import { createSkyline, type Skyline } from "@/lib/skyline";
 
 const WORD_DIM = 0.16;
-const MAX_SKEW = 4;
+const DRIFT = 12; // px either side of rest, desktop pin only
 
 const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -70,7 +72,7 @@ export default function HowIWork() {
 
       // ── Static: reduced motion, or a reader who asked for contrast ─────
       if (!ctx.conditions?.motion || ctx.conditions?.highContrast) {
-        gsap.set(words, { opacity: 1 });
+        gsap.set(words, { opacity: 1, "--heat": 0 });
         gsap.set(fill.current, { scaleY: 1 });
         rows.forEach((r) => r.setAttribute("data-on", ""));
         setSky(1);
@@ -81,18 +83,6 @@ export default function HowIWork() {
 
       const desktop = !!ctx.conditions?.desktop;
       list.current?.setAttribute("data-armed", "");
-
-      // ── Velocity lean ────────────────────────────────────────────────
-      const skewTo = gsap.quickTo(statement.current, "skewY", {
-        duration: 0.5,
-        ease: "power3",
-      });
-      const settle = gsap.delayedCall(0.12, () => skewTo(0)).pause();
-      const lean = (self: ScrollTrigger) => {
-        const v = self.getVelocity();
-        skewTo(Math.max(-MAX_SKEW, Math.min(MAX_SKEW, v / -600)));
-        settle.restart(true);
-      };
 
       // ── 2. Words + city ──────────────────────────────────────────────
       const fillTl = gsap.timeline({
@@ -109,7 +99,6 @@ export default function HowIWork() {
               anticipatePin: 1,
               scrub: 0.6,
               invalidateOnRefresh: true,
-              onUpdate: lean,
             }
           : {
               trigger: panel.current,
@@ -118,15 +107,28 @@ export default function HowIWork() {
               end: "bottom bottom",
               scrub: 0.6,
               invalidateOnRefresh: true,
-              onUpdate: lean,
             },
       });
-      fillTl.fromTo(
-        words,
-        { opacity: WORD_DIM },
-        { opacity: 1, duration: 1, ease: "none", stagger: 0.35 },
-        0,
-      );
+      // Filament: each word fades up while heating to amber, then cools to
+      // cream. --heat drives a color-mix in CSS (.filament), so a theme
+      // switch mid-scroll still resolves to the right colours. With a 0.35
+      // stagger only one or two words are hot at once.
+      words.forEach((w, i) => {
+        const at = i * 0.35;
+        fillTl
+          .fromTo(w, { opacity: WORD_DIM }, { opacity: 1, duration: 0.45, ease: "none" }, at)
+          .fromTo(w, { "--heat": 0 }, { "--heat": 1, duration: 0.45, ease: "power1.in" }, at)
+          .to(w, { "--heat": 0, duration: 0.9, ease: "power1.out" }, at + 0.45);
+      });
+      // Slow drift: the statement rises a little while the city stays put.
+      if (desktop) {
+        fillTl.fromTo(
+          statement.current,
+          { y: DRIFT },
+          { y: -DRIFT, duration: fillTl.duration(), ease: "none" },
+          0,
+        );
+      }
       // Hold fully lit for the last stretch of the pin.
       fillTl.to({}, { duration: fillTl.duration() * 0.15 });
 
@@ -296,7 +298,7 @@ export default function HowIWork() {
         <div className="gutter flex flex-1 items-center py-12 md:py-16">
           <p
             ref={statement}
-            className="font-display max-w-[20ch] text-headline font-medium tracking-editorial will-change-transform md:max-w-[24ch]"
+            className="font-display max-w-[20ch] text-headline font-medium tracking-editorial md:max-w-[24ch]"
           >
             {/* Where the thread dot lands: it sits here like a lit bullet. */}
             <span ref={land} aria-hidden="true" className="inline-block h-[0.66em] w-[0.7em]" />
@@ -307,7 +309,7 @@ export default function HowIWork() {
                   key={key}
                   data-word
                   style={{ opacity: WORD_DIM }}
-                  className={token.emphasis ? "inline-block text-signal" : "inline-block"}
+                  className={token.emphasis ? "inline-block text-signal" : "filament inline-block"}
                 >
                   {token.text}
                   <span className="inline-block w-[0.25em] whitespace-pre"> </span>

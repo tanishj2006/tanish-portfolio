@@ -679,6 +679,18 @@ html[data-theme="day"] .thread-dot {
   opacity: 0;
 }
 
+/* S2 filament words: --heat 0..1 (GSAP) warms cream toward the accent, with
+ * a faint text glow at the peak. At rest (--heat 0) it is plain chalk. */
+.filament {
+  --heat: 0;
+  color: color-mix(in srgb, var(--color-signal) calc(var(--heat) * 100%), var(--color-chalk));
+  text-shadow: 0 0 calc(var(--heat) * 0.18em)
+    color-mix(in srgb, var(--color-signal) calc(var(--heat) * 55%), transparent);
+}
+html[data-theme="day"] .filament {
+  text-shadow: none;
+}
+
 /* Steps dim until the thread reaches them, but only once JS has armed the
  * list: without JS (or with reduced motion) they are simply readable. */
 .how-steps[data-armed] .how-step {
