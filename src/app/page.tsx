@@ -8,6 +8,7 @@ import NavBar from "@/components/ui/NavBar";
 import Hero from "@/components/sections/Hero";
 import HowIWork from "@/components/sections/HowIWork";
 import Works from "@/components/sections/Works";
+import Lab from "@/components/sections/Lab";
 import Currently from "@/components/sections/Currently";
 import Stack from "@/components/sections/Stack";
 import Outro from "@/components/sections/Outro";
@@ -20,6 +21,7 @@ export default function Home() {
         <Hero />      {/* Act I   — The Entry     */}
         <HowIWork />  {/* S2      — How I work    */}
         <Works />     {/* Act III — Selected Works */}
+        <Lab />       {/* S4      — The Lab       */}
         <Currently /> {/* interstitial: ticker + what is being built now */}
         <Stack />     {/* Act IV  — Technical DNA */}
         <Outro />     {/* Act V   — The Close     */}

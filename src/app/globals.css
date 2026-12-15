@@ -853,6 +853,107 @@ html[data-theme="day"] .work-led[data-lit] {
   pointer-events: auto;
 }
 
+/* ── S4 · The Lab: infinite zoom ───────────────────────────────────────────
+ * Default (no JS / reduced motion): a list of frames. With motion, JS sets
+ * data-mode="zoom": every level fills the same box and is scaled about the
+ * vanishing point (Lab.tsx). Window = frame / 4 about that point, so it sits
+ * at x 54–79%, y 45–70% on desktop (inside the visual column) and
+ * x 37.5–62.5%, y 56–81% on phones (inside the visual row). */
+.lab-box {
+  position: relative;
+  display: grid;
+  gap: 2.5rem;
+  width: 100%;
+}
+.lab-level {
+  position: relative;
+}
+.lab-frame {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 14rem;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid var(--color-rule-strong);
+  background: var(--color-ink);
+}
+.lab-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+}
+.lab-visual {
+  position: relative;
+  min-height: 14rem;
+  overflow: hidden;
+  background: var(--color-void);
+}
+.lab-repos {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 0.9rem 1.5rem;
+  padding: 2rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.08em;
+  color: var(--color-ash);
+}
+.lab-repos li::before {
+  content: "· ";
+  color: var(--color-signal);
+}
+@media (width >= 48rem) {
+  .lab-frame {
+    grid-template-columns: 42% 58%;
+    grid-template-rows: none;
+    min-height: 26rem;
+  }
+  .lab-text {
+    padding: 2.5rem 2.25rem;
+  }
+}
+
+.lab-box[data-mode="zoom"] {
+  display: block;
+  width: min(100%, 74rem, calc(66dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+}
+.lab-box[data-mode="zoom"] .lab-level {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.lab-box[data-mode="zoom"] .lab-level[data-home] {
+  pointer-events: auto;
+}
+/* 4px in the level's own space = about 1px on screen at 1/4 scale. */
+.lab-box[data-mode="zoom"] .lab-level[data-next] .lab-frame {
+  outline: 4px solid color-mix(in srgb, var(--color-signal) 55%, transparent);
+}
+.lab-box[data-mode="zoom"] .lab-frame {
+  height: 100%;
+  min-height: 0;
+}
+.lab-box[data-mode="zoom"] .lab-visual {
+  min-height: 0;
+}
+@media (width < 48rem) {
+  .lab-box[data-mode="zoom"] {
+    width: min(100%, calc(68dvh * 3 / 4));
+    aspect-ratio: 3 / 4;
+  }
+  .lab-box[data-mode="zoom"] .lab-frame {
+    grid-template-rows: 46% 54%;
+  }
+}
+
 /* Card -> case study. Above the thread dot (40) and the nav. */
 .page-curtain {
   position: fixed;
@@ -994,3 +1095,5 @@ html[data-theme="day"] .work-led[data-lit] {
   padding-block: 0.24em;
   margin-block: -0.24em;
 }
+
+

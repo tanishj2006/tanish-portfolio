@@ -239,19 +239,21 @@ export default function HowIWork() {
           x = lerp(B.x, H0.x, e);
           y = lerp(B.y, H0.y, e);
         } else {
-          // On the line, or travelling on into the next section's leg.
+          // On the line, or travelling on through later sections' legs,
+          // each one starting from where the previous one left the dot.
           const P = headPoint(c);
-          const leg = thread.next;
-          const lp = leg ? clamp01(leg.progress()) : 0;
-          const Q = lp > 0 && leg ? leg.point() : null;
-          docked = !!Q?.docked && lp >= 1;
-          if (Q) {
+          x = P.x;
+          y = P.y;
+          for (const leg of thread.legs()) {
+            const lp = clamp01(leg.progress());
+            if (lp <= 0) break;
+            const Q = leg.point();
+            if (!Q) break;
             const e = easeInOut(lp);
-            x = lerp(P.x, Q.x, e);
-            y = lerp(P.y, Q.y, e);
-          } else {
-            x = P.x;
-            y = P.y;
+            x = lerp(x, Q.x, e);
+            y = lerp(y, Q.y, e);
+            docked = !!Q.docked && lp >= 1;
+            if (lp < 1) break;
           }
         }
         lastFall = a;

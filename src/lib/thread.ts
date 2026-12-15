@@ -7,9 +7,9 @@
 //             subscribes to `hidden` so it stops drawing the dot once a
 //             section has taken it.
 //   S2        owns the dot element and the render function (setRender).
-//   later     sections register a `next` leg: how far the dot has travelled
-//             into them (0..1) and where it should be. S2's render follows
-//             that leg once its own line is done.
+//   S3, S4…   register a leg each (setLeg): an order, how far the dot has
+//             travelled into that section (0..1) and where it should be.
+//             S2's render walks the legs in order after its own line.
 //
 // The render runs on gsap.ticker only while at least one section that
 // carries the dot is near the viewport (setActive with a key per section),
@@ -28,6 +28,8 @@ export type ThreadPoint = {
   docked?: boolean;
 };
 export type ThreadLeg = {
+  /** Sections later in the page have a higher order. */
+  order: number;
   /** 0 = dot still at the previous leg's end, 1 = fully arrived. */
   progress(): number;
   /** Where the dot sits in this leg, in viewport px. */
@@ -39,7 +41,7 @@ let hidden = false;
 const listeners = new Set<() => void>();
 
 let render: (() => void) | null = null;
-let next: ThreadLeg | null = null;
+const legs = new Map<string, ThreadLeg>();
 const active = new Set<string>();
 let ticking = false;
 
@@ -86,10 +88,19 @@ export const thread = {
     else active.delete(key);
     syncTicker();
   },
-  setNext(leg: ThreadLeg | null) {
-    next = leg;
+  setLeg(key: string, leg: ThreadLeg | null) {
+    if (leg) legs.set(key, leg);
+    else legs.delete(key);
   },
-  get next() {
-    return next;
+  /** Registered legs, in page order. */
+  legs(): ThreadLeg[] {
+    return [...legs.values()].sort((a, b) => a.order - b.order);
+  },
+  /** True once the dot has started on any leg after `order`. */
+  beyond(order: number): boolean {
+    for (const leg of legs.values()) {
+      if (leg.order > order && leg.progress() > 0) return true;
+    }
+    return false;
   },
 };

@@ -155,12 +155,14 @@ export default function Works() {
       };
       const dock = (i: number) => {
         const p = slot(i);
-        const docked = arrive.progress >= 1;
+        // Docked only while the dot is here, not once it has moved on to S4.
+        const docked = arrive.progress >= 1 && !thread.beyond(3);
         light(docked ? i : -1);
         return p ? { ...p, docked } : null;
       };
 
-      thread.setNext({
+      thread.setLeg("s3", {
+        order: 3,
         progress: () => arrive.progress,
         point: () => {
           const seg = tl.time() - LEAD;
@@ -228,7 +230,7 @@ export default function Works() {
       });
 
       return () => {
-        thread.setNext(null);
+        thread.setLeg("s3", null);
         thread.setActive("s3", false);
         light(-1);
         tilts.forEach((t) => {
