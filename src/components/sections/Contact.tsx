@@ -9,8 +9,7 @@
 //   Estimator  "How long would your idea take?" → fills the form below.
 //   Form       InquiryForm (Web3Forms), prefilled by the estimator.
 //   Footer     a giant dotted "tanish.dev" that scatters on hover, then a
-//              quiet row: ©, tagline (swaps with the theme), back to top,
-//              theme switch.
+//              quiet row: ©, tagline (swaps with the theme), back to top.
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowUpRight, Check, Copy, Mail, MessageCircle } from "lucide-react";
@@ -22,7 +21,6 @@ import { useSmoothScroll } from "@/components/providers/SmoothScroll";
 import InquiryForm from "@/components/ui/InquiryForm";
 import Estimator from "@/components/ui/Estimator";
 import DotWordmark from "@/components/ui/DotWordmark";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 
 const MAGNET = 0.32;
 
@@ -245,7 +243,7 @@ export default function Contact() {
             <span className="tagline-night">Built after dark in Mumbai</span>
             <span className="tagline-day">Built in daylight in Mumbai</span>
           </span>
-          <span className="flex items-center gap-5">
+          <span className="flex items-center">
             <button
               type="button"
               onClick={() => scrollTo(0)}
@@ -254,7 +252,6 @@ export default function Contact() {
               Back to top
               <ArrowUp className="size-3 transition-transform group-hover:-translate-y-0.5" strokeWidth={1.5} aria-hidden="true" />
             </button>
-            <ThemeToggle />
           </span>
         </div>
       </footer>

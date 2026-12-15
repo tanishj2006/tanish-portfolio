@@ -194,7 +194,7 @@ export default function InquiryForm() {
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-7">
+    <form noValidate onSubmit={onSubmit} className="flex flex-1 flex-col gap-5">
       {/* Honeypot. display:none keeps it out of the accessibility tree
           entirely, so a screen reader never meets it; tabIndex -1 keeps it off
           the keyboard path for anyone who overrides CSS. */}
@@ -257,7 +257,7 @@ export default function InquiryForm() {
       >
         <textarea
           id={`${uid}-message`}
-          rows={7}
+          rows={4}
           value={fields.message}
           onChange={(e) => set("message")(e.target.value)}
           aria-invalid={errors.message ? true : undefined}
@@ -266,7 +266,9 @@ export default function InquiryForm() {
         />
       </FieldShell>
 
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
+      {/* mt-auto: the button sits level with the bottom of the estimator
+          panel beside it instead of floating below it. */}
+      <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
         <button
           type="submit"
           disabled={status === "sending"}
