@@ -173,8 +173,9 @@ export default function Contact() {
 
         <div className="mt-10 flex flex-col gap-8 md:mt-14 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col gap-6">
-            <p className="inline-flex items-center gap-3 text-body text-slate">
-              <span ref={led} aria-hidden="true" className="contact-led" />
+            <p className="inline-flex items-start gap-3 text-body text-slate">
+              {/* Centred on the first line, not on the whole wrapped block. */}
+              <span ref={led} aria-hidden="true" className="contact-led mt-[calc(0.5lh-5px)]" />
               {contact.availability}
             </p>
             <div className="flex flex-wrap items-center gap-3">

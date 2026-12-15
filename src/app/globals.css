@@ -977,6 +977,12 @@ html[data-theme="day"] .work-led[data-lit] {
   min-height: 34rem;
   touch-action: pan-y;
 }
+@media (width < 30rem) {
+  .id-stage {
+    height: 30rem;
+    min-height: 0;
+  }
+}
 .id-rope {
   position: absolute;
   inset: 0;
@@ -1209,7 +1215,6 @@ html[data-theme="day"] .id-led[data-lit] {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  height: 19rem;
   padding: 1.4rem 1.5rem;
   border-radius: 1.25rem;
   border: 1px solid var(--color-rule);
@@ -1233,6 +1238,19 @@ html[data-theme="day"] .id-led[data-lit] {
   padding-right: 0.75rem;
   scrollbar-width: thin;
   scrollbar-color: var(--color-rule-strong) transparent;
+}
+/* Side by side (lg+): a fixed height keeps both columns aligned. Stacked, the
+   panel fits its content and only a long breakdown scrolls. */
+.estimator-lines {
+  max-height: 7.75rem;
+}
+@media (width >= 64rem) {
+  .estimator-result {
+    height: 19rem;
+  }
+  .estimator-lines {
+    max-height: none;
+  }
 }
 .estimator-lines[data-more] {
   mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
@@ -1430,3 +1448,49 @@ html[data-theme="day"] .id-led[data-lit] {
 
 
 
+
+/* ── Mouse / touch copy swaps ───────────────────────────────────────────── */
+.on-touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .on-touch {
+    display: inline;
+  }
+  .on-mouse {
+    display: none;
+  }
+}
+
+/* ── S3 mobile swipe hint ──────────────────────────────────────────────── */
+.work-swipe {
+  display: none;
+}
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  .work-swipe {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+.work-swipe-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-rule-strong);
+  transition:
+    width 0.3s var(--ease-editorial),
+    background-color 0.3s ease;
+}
+.work-swipe-dot[data-on] {
+  width: 18px;
+  background: var(--color-signal);
+}
+
+/* Touch: a vertical swipe on the card scrolls the page; sideways swings it.
+   After .id-card so it wins the cascade. */
+@media (hover: none) and (pointer: coarse) {
+  .id-card {
+    touch-action: pan-y;
+  }
+}

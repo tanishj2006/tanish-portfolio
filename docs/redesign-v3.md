@@ -97,3 +97,4 @@ Each section: plan → approval → build → review → commit.
 - Right-click menu: build. Résumé: skip for now (add to ⌘K once updated). LinkedIn: https://www.linkedin.com/in/tanish-jain-7b37032bb/
 - `next build` runs on Tanish's Mac via device shell (approved).
 - Nav highlight fix: useActiveSection now recomputes on scroll (rAF) with a reading line at 1/3 viewport; IntersectionObserver missed top-crossings, so Contact showed ABOUT and Work showed nothing.
+- S8 Part C (mobile, 393px) fixes: S2 hanging bullet (dot travels in the margin), S3 swipe hint + progress dots, S5 short rope/30rem stage on phones + "Swing it · tap to flip" on touch + vertical swipe on card scrolls page (pointercancel never flips), S7 estimator fixed height lg+ only, message box h-36 below lg, availability light centred on first line.

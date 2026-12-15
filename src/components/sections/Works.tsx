@@ -22,7 +22,7 @@
 // right. Without JS the same markup is a readable list. All text is
 // server-rendered and every card is a real link.
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -47,6 +47,7 @@ export default function Works() {
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const deck = useRef<HTMLDivElement>(null);
+  const [swipe, setSwipe] = useState(0);
   const router = useRouter();
   const motionOk = useRef(false);
 
@@ -268,7 +269,17 @@ export default function Works() {
         </div>
 
         {/* ── The deck ────────────────────────────────────────────────── */}
-        <div ref={deck} className="work-deck gutter flex-1">
+        <div
+          ref={deck}
+          className="work-deck gutter flex-1"
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            const item = el.querySelector<HTMLElement>("[data-work]");
+            if (!item) return;
+            const step = item.offsetWidth + parseFloat(getComputedStyle(el).columnGap || "0");
+            setSwipe(Math.max(0, Math.min(works.length - 1, Math.round(el.scrollLeft / step))));
+          }}
+        >
           {works.map((work, i) => {
             const index = String(i + 1).padStart(2, "0");
             const href = `/work/${work.id}`;
@@ -353,6 +364,16 @@ export default function Works() {
               </article>
             );
           })}
+        </div>
+
+        {/* Mobile only: the deck is a sideways swipe row there. */}
+        <div className="work-swipe gutter" aria-hidden="true">
+          <span className="numeric text-label-sm text-ash tracking-eyebrow-wide">SWIPE →</span>
+          <span className="flex items-center gap-1.5">
+            {works.map((w, i) => (
+              <span key={w.id} className="work-swipe-dot" data-on={i === swipe || undefined} />
+            ))}
+          </span>
         </div>
       </div>
 

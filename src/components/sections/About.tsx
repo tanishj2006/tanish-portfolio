@@ -75,7 +75,8 @@ export default function About() {
       const place = (swing: number) => {
         W = st.offsetWidth;
         H = st.offsetHeight;
-        const len = Math.max(110, Math.min(H * 0.3, 240));
+        // Phones get a short rope so the card sits close to the copy above it.
+        const len = W < 480 ? 84 : Math.max(110, Math.min(H * 0.3, 240));
         seg = len / SEGMENTS;
         for (let i = 0; i <= SEGMENTS; i++) {
           const a = swing * (i / SEGMENTS);
@@ -244,10 +245,16 @@ export default function About() {
         if (cd.hasPointerCapture(e.pointerId)) cd.releasePointerCapture(e.pointerId);
         if (!drag.moved && performance.now() - drag.t < 400) setFlipped((f) => !f);
       };
+      // The browser took the gesture (a vertical swipe on a phone scrolls the
+      // page): let go of the card, but never count it as a tap.
+      const onCancel = (e: PointerEvent) => {
+        drag.moved = true;
+        onUp(e);
+      };
       cd.addEventListener("pointerdown", onDown);
       cd.addEventListener("pointermove", onMove);
       cd.addEventListener("pointerup", onUp);
-      cd.addEventListener("pointercancel", onUp);
+      cd.addEventListener("pointercancel", onCancel);
 
       // ── Tilt + foil on hover ─────────────────────────────────────────
       const t = tilt.current;
@@ -317,7 +324,7 @@ export default function About() {
         cd.removeEventListener("pointerdown", onDown);
         cd.removeEventListener("pointermove", onMove);
         cd.removeEventListener("pointerup", onUp);
-        cd.removeEventListener("pointercancel", onUp);
+        cd.removeEventListener("pointercancel", onCancel);
         cd.removeEventListener("pointermove", onHover);
         cd.removeEventListener("pointerleave", onHoverOut);
         thread.setLeg("s5", null);
@@ -339,7 +346,7 @@ export default function About() {
         </div>
       </div>
 
-      <div className="gutter grid items-center gap-12 pb-24 pt-12 md:grid-cols-12 md:gap-8 md:pb-32">
+      <div className="gutter grid items-center gap-6 pb-16 pt-12 md:grid-cols-12 md:gap-8 md:pb-32">
         {/* ── Text ───────────────────────────────────────────────────── */}
         <div className="flex flex-col items-start gap-7 md:col-span-6">
           <p className="font-display text-headline font-semibold tracking-editorial">
@@ -467,7 +474,14 @@ export default function About() {
               className="id-hint numeric text-label-sm text-ash tracking-eyebrow-wide uppercase transition-colors hover:text-chalk"
             >
               <RotateCcw className="size-3" strokeWidth={1.5} aria-hidden="true" />
-              {flipped ? "Show the front" : "Drag me · click to flip"}
+              {flipped ? (
+                "Show the front"
+              ) : (
+                <>
+                  <span className="on-mouse">Drag me · click to flip</span>
+                  <span className="on-touch">Swing it · tap to flip</span>
+                </>
+              )}
             </button>
           </div>
         </div>

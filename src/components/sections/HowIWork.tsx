@@ -311,10 +311,16 @@ export default function HowIWork() {
         <div className="gutter flex flex-1 items-center py-12 md:py-16">
           <p
             ref={statement}
-            className="font-display max-w-[20ch] text-headline font-medium tracking-editorial md:max-w-[24ch]"
+            className="relative font-display max-w-[20ch] pl-10 text-headline font-medium tracking-editorial md:max-w-[24ch] md:pl-0"
           >
             {/* Where the thread dot lands: it sits here like a lit bullet. */}
-            <span ref={land} aria-hidden="true" className="inline-block h-[0.66em] w-[0.7em]" />
+            {/* Mobile: a hanging bullet on the steps' track line, so the dot drops
+                down the margin instead of across the words. */}
+            <span
+              ref={land}
+              aria-hidden="true"
+              className="absolute left-[calc(0.6875rem-0.35em)] top-[0.3em] h-[0.66em] w-[0.7em] md:static md:inline-block"
+            />
             {tokenize(howIWork.statement).map((token) => {
               const key = wordIndex++;
               return (
