@@ -19,7 +19,7 @@
 // Zero CLS: every field reserves a fixed-height row for its error message, so
 // a message appearing cannot push the rest of the form down.
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { inquiry, outro } from "@/lib/content";
 
@@ -60,6 +60,23 @@ export default function InquiryForm() {
   const uid = useId();
   const statusRef = useRef<HTMLParagraphElement>(null);
   const botcheckRef = useRef<HTMLInputElement>(null);
+
+  // The estimator's "Ask for a quote" fills in the type and the brief.
+  useEffect(() => {
+    const fill = (e: Event) => {
+      const d = (e as CustomEvent<{ type: string; message: string }>).detail;
+      if (!d) return;
+      setFields((f) => ({
+        ...f,
+        type: (inquiry.types as readonly string[]).includes(d.type) ? d.type : "Something else",
+        message: d.message,
+      }));
+      setStatus("idle");
+      window.setTimeout(() => document.getElementById(`${uid}-name`)?.focus({ preventScroll: true }), 700);
+    };
+    window.addEventListener("tj:quote", fill);
+    return () => window.removeEventListener("tj:quote", fill);
+  }, [uid]);
 
   const set = (key: keyof Fields) => (value: string) => {
     const next = { ...fields, [key]: value };
@@ -213,26 +230,23 @@ export default function InquiryForm() {
       <FieldShell
         id={`${uid}-type`}
         index="03"
-        label="INQUIRY TYPE"
+        label="PROJECT TYPE"
         error={errors.type}
       >
-        <select
-          id={`${uid}-type`}
-          value={fields.type}
-          onChange={(e) => set("type")(e.target.value)}
-          aria-invalid={errors.type ? true : undefined}
-          aria-describedby={errors.type ? `${uid}-type-err` : undefined}
-          className="w-full appearance-none rounded-none border-0 border-b border-rule bg-transparent py-2.5 font-sans text-lead text-chalk transition-colors duration-[--duration-swift] ease-swift outline-none focus:border-chalk"
-        >
-          <option value="" className="bg-void">
-            SELECT
-          </option>
+        <div id={`${uid}-type`} role="radiogroup" aria-invalid={errors.type ? true : undefined} className="flex flex-wrap gap-2 pt-2">
           {inquiry.types.map((t) => (
-            <option key={t} value={t} className="bg-void">
+            <button
+              key={t}
+              type="button"
+              role="radio"
+              aria-checked={fields.type === t}
+              onClick={() => set("type")(t)}
+              className="chip"
+            >
               {t}
-            </option>
+            </button>
           ))}
-        </select>
+        </div>
       </FieldShell>
 
       <FieldShell
@@ -243,7 +257,7 @@ export default function InquiryForm() {
       >
         <textarea
           id={`${uid}-message`}
-          rows={4}
+          rows={7}
           value={fields.message}
           onChange={(e) => set("message")(e.target.value)}
           aria-invalid={errors.message ? true : undefined}
@@ -256,9 +270,9 @@ export default function InquiryForm() {
         <button
           type="submit"
           disabled={status === "sending"}
-          className="group inline-flex items-center gap-3 border border-rule-strong px-6 py-3.5 eyebrow text-chalk transition-colors duration-[--duration-swift] ease-swift hover:invert-surface disabled:opacity-50"
+          className="pill pill-primary group disabled:opacity-50"
         >
-          {status === "sending" ? "SENDING" : "SEND INQUIRY"}
+          {status === "sending" ? "Sending…" : "Send message"}
           <ArrowRight
             className="size-3.5 transition-transform duration-[--duration-swift] ease-editorial group-hover:translate-x-0.5"
             strokeWidth={1.5}
@@ -275,7 +289,7 @@ export default function InquiryForm() {
           className="min-h-[1rem] flex-1 eyebrow text-ash"
         >
           {status === "mailto" && inquiry.mailtoNote}
-          {status === "error" && "COULD NOT SEND. EMAIL ME DIRECTLY INSTEAD."}
+          {status === "error" && "Couldn\'t send. Email me directly instead."}
         </p>
       </div>
     </form>

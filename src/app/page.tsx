@@ -11,7 +11,7 @@ import Works from "@/components/sections/Works";
 import Lab from "@/components/sections/Lab";
 import Currently from "@/components/sections/Currently";
 import About from "@/components/sections/About";
-import Outro from "@/components/sections/Outro";
+import Contact from "@/components/sections/Contact";
 
 export default function Home() {
   return (
@@ -24,7 +24,7 @@ export default function Home() {
         <Lab />       {/* S4      — The Lab       */}
         <About />     {/* S5      — About         */}
         <Currently /> {/* interstitial: ticker + what is being built now */}
-        <Outro />     {/* Act V   — The Close     */}
+        <Contact />   {/* S7      — Contact + footer */}
       </main>
     </>
   );

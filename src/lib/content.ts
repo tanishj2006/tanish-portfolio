@@ -150,6 +150,17 @@ export const about = {
   photo: "/me/id.webp",
 } as const;
 
+/** S7 · Contact. */
+export const contact = {
+  index: "06",
+  title: "Contact",
+  kicker: "EMAIL · WHATSAPP · FORM",
+  headline: ["Got something to build?", "Let's talk."],
+  availability: "Available for work · usually replies within a day",
+  whatsapp: "+91 9145245038",
+  whatsappText: "Hi Tanish, I found you on tanishj.dev and have a project in mind.",
+} as const;
+
 export const outro = {
   act: "ACT V",
   actTitle: "Contact",
@@ -209,14 +220,7 @@ export const ticker: string[] = [
 ];
 
 export const inquiry = {
-  eyebrow: "INQUIRY",
-  heading: "Send me a message",
-  types: [
-    "FREELANCE",
-    "FULL-TIME",
-    "COLLABORATION",
-    "SOMETHING ELSE",
-  ] as const,
-  success: "TRANSMISSION RECEIVED // WILL REPLY SHORTLY",
-  mailtoNote: "Opening your mail client. No form endpoint is configured yet.",
+  types: ["Website", "Online store", "Web app", "Something else"] as const,
+  success: "Got it. I'll reply within a day.",
+  mailtoNote: "Opening your mail app. The form isn't connected yet.",
 } as const;
