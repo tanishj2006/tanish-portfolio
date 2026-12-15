@@ -220,7 +220,7 @@ export default function Contact() {
       </div>
 
       {/* ── Estimator + form ───────────────────────────────────────── */}
-      <div className="gutter grid gap-14 rule-t pt-14 pb-20 md:pt-20 md:pb-28 lg:grid-cols-12 lg:gap-12">
+      <div className="gutter grid gap-14 rule-t pt-14 pb-20 md:pt-20 md:pb-28 lg:grid-cols-12 lg:items-start lg:gap-12">
         <div className="lg:col-span-7">
           <Estimator />
         </div>
