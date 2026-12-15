@@ -64,74 +64,57 @@ export const howIWork = {
   ],
 } as const;
 
-/** S4 · The Lab. Experiments, hackathons and research, nested in a zoom. */
+/** S4 · The Lab. Experiments as dot specimens under a microscope. */
 export const lab = {
   index: "04",
   title: "The Lab",
   kicker: "EXPERIMENTS & HACKATHONS",
   experiments: [
     {
+      code: "EXP-01 · SIH",
       name: "OceanFIR",
       line: "Matches Sentinel-1 radar oil-slick detections with ships' AIS blackouts to point to the vessel most likely responsible.",
-      tag: "SIH · Satellite radar · Geospatial",
+      tag: "Satellite radar · Geospatial",
       href: "https://github.com/tanishj2006/OceanFIR",
-      image: "/lab/oceanfir.webp",
-      imageAlt:
-        "OceanFIR workspace: a Sentinel-1 radar image of the Mississippi Delta with an oil slick outlined in red, vessel tracks with AIS gaps marked, and an at-a-glance panel naming the suspected vessel with an 80.1% match.",
-      imagePosition: "18% 40%",
+      scene: "radar",
     },
     {
+      code: "EXP-02 · Hackathon",
       name: "Aura Assistant",
       line: "A multilingual fan assistant for FIFA World Cup 2026 stadiums, with a 3D venue, crowd levels and accessible routes.",
-      tag: "Hackathon · AI chat · Three.js",
+      tag: "AI chat · Three.js",
       href: "https://github.com/tanishj2006/aura-2026-stadium-ops",
-      image: "/lab/aura.webp",
-      imageAlt:
-        "Aura Assistant: a chat panel with suggested questions about gates, crowds, accessible routes and energy, beside a 3D model of the stadium with Gate A marked.",
-      imagePosition: "72% 45%",
+      scene: "stadium",
     },
     {
+      code: "EXP-03 · NLP",
       name: "StreamVerse",
       line: "A Gujarati entertainment chatbot built on 150 hand-annotated queries across six intents.",
       tag: "NLP · Gujarati",
       href: "https://github.com/tanishj2006/StreamVerse",
-      motif: "words",
+      scene: "intents",
     },
     {
+      code: "EXP-04 · Android",
       name: "Visual Product Search",
       line: "A Google Lens-style Android app: point your phone at a product and find it, on-device with ML Kit.",
-      tag: "Android · ML Kit · On-device",
+      tag: "ML Kit · On-device",
       href: "https://github.com/tanishj2006/Visual-Product-Search-with-ML-Kit",
-      motif: "scan",
+      scene: "viewfinder",
     },
   ] as {
+    code: string;
     name: string;
     line: string;
     tag: string;
     href: string;
-    image?: string;
-    imageAlt?: string;
-    imagePosition?: string;
-    motif?: "words" | "scan";
+    scene: "radar" | "stadium" | "intents" | "viewfinder";
   }[],
   archive: {
+    code: "EXP-05 · Archive",
     title: "Everything else",
-    line: "repositories on GitHub: coursework, clones, models and half-finished ideas.",
+    line: "repositories on GitHub. Hover a star to name it.",
     href: "https://github.com/tanishj2006?tab=repositories",
-    repos: [
-      "tflite-object-detection-model",
-      "Cashless-village",
-      "Fitness-Tracker",
-      "Expense-Tracker",
-      "forkify",
-      "mapty",
-      "Bankist",
-      "Node-Farm",
-      "web-resume",
-      "Omnifood",
-      "Concert-Landing-Page",
-      "Guess-My-Number",
-    ],
   },
 };
 

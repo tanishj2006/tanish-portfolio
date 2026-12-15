@@ -79,6 +79,9 @@ const FALLBACK: Repo[] = [
  */
 export const ARCHIVE_COUNT = String(FALLBACK.length).padStart(2, "0");
 
+/** Repository names, for the Lab's constellation (one star each). */
+export const ARCHIVE_NAMES = FALLBACK.map((r) => r.name);
+
 export async function getRepos(): Promise<{
   repos: Repo[];
   live: boolean;

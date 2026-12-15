@@ -1,110 +1,206 @@
 "use client";
-// src/components/sections/Lab.tsx — S4: The Lab (infinite zoom)
+// src/components/sections/Lab.tsx — S4: The Lab (a microscope)
 //
-// Experiments nested inside each other, like a picture of a picture. The
-// stage pins; each level is a frame with a small window, and the next
-// experiment sits in that window. Scrolling zooms through the window until
-// it is the whole frame and the following experiment waits in its window.
+// Experiments as living dot specimens, viewed through a round lens. The stage
+// pins; each level fills the whole field, and the next experiment is visible
+// inside the lens at the vanishing point P. Scrolling dives through the lens:
+// it opens up, the next specimen fills the field, and the one after it waits
+// in the lens. A HUD (ring, crosshair, magnification ×1 → ×256) stays fixed,
+// like an eyepiece. The thread dot is the crosshair centre, and on the last
+// level it settles as the full stop after "Everything else".
 //
-// Geometry: every level is the same box with transform-origin at the
-// vanishing point P. Level i is scaled by Z^(p - i), where p is the scroll
-// position in levels, so level i+1 always lands exactly in level i's window
-// (the window is the frame scaled by 1/Z about P). The thread dot sits on P,
-// so it reads as diving through the dot.
+// Geometry: every level is the same box scaled by Z^(p − i) about P, where p
+// is the scroll position in levels. Level i+1 is clipped to a circle of
+// radius R·Z in its own space, which is exactly the lens (radius R) of level
+// i on screen; in the last stretch of the zoom the circle opens to the whole
+// field.
 //
-// Without JS or with reduced motion the same markup is a plain list of
-// frames. All text is server-rendered.
+// Without JS or with reduced motion the same markup is a list of still
+// specimens with their labels. All text is server-rendered.
 
-import { useEffect, useRef } from "react";
-import Image from "next/image";
+import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useGSAPContext } from "@/hooks/useGSAPContext";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { lab } from "@/lib/content";
-import { ARCHIVE_COUNT } from "@/lib/archive";
+import { ARCHIVE_COUNT, ARCHIVE_NAMES } from "@/lib/archive";
 import { thread } from "@/lib/thread";
-import { drawMotif, type MotifName } from "@/lib/labMotifs";
+import { createScene, type Colors, type Geometry, type Pointer, type SceneName } from "@/lib/labScenes";
+import CornerTicks from "@/components/ui/CornerTicks";
 
-const Z = 4; // zoom factor between levels
-const P_DESKTOP = { x: 0.72, y: 0.6 };
-const P_MOBILE = { x: 0.5, y: 0.75 };
+const Z = 4;
 const LEAD = 0.25;
 const TAIL = 0.4;
+const STILL_T = 2.4; // the moment a still specimen is drawn at
 
 const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const smooth = (t: number) => {
   const c = clamp01(t);
   return c * c * (3 - 2 * c);
 };
-
-function Motif({ name }: { name: MotifName }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const c = ref.current;
-    if (!c) return;
-    const draw = () => drawMotif(c, name);
-    draw();
-    const ro = new ResizeObserver(draw);
-    ro.observe(c);
-    const mo = new MutationObserver(draw);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    void document.fonts?.ready.then(draw);
-    return () => {
-      ro.disconnect();
-      mo.disconnect();
-    };
-  }, [name]);
-  return <canvas ref={ref} aria-hidden="true" className="absolute inset-0 h-full w-full" />;
-}
+const repoUrl = (name: string) => `https://github.com/tanishj2006/${name}`;
 
 export default function Lab() {
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const box = useRef<HTMLDivElement>(null);
+  const scope = useRef<HTMLDivElement>(null);
+  const hud = useRef<SVGSVGElement>(null);
+  const tip = useRef<HTMLSpanElement>(null);
 
   useGSAPContext(
     (ctx) => {
-      if (!ctx.conditions?.motion || !box.current) return;
+      const sc = scope.current;
+      if (!sc) return;
+      const motion = !!ctx.conditions?.motion;
+      const desktop = !!ctx.conditions?.desktop;
       const levels = gsap.utils.toArray<HTMLElement>("[data-level]");
+      const canvases = gsap.utils.toArray<HTMLCanvasElement>("[data-scene]");
       const n = levels.length;
       if (!n) return;
 
-      const P = ctx.conditions?.desktop ? P_DESKTOP : P_MOBILE;
-      box.current.setAttribute("data-mode", "zoom");
-      box.current.style.setProperty("--wx", `${P.x * (1 - 1 / Z) * 100}%`);
-      box.current.style.setProperty("--wy", `${P.y * (1 - 1 / Z) * 100}%`);
+      const PF = desktop ? { x: 0.66, y: 0.5 } : { x: 0.5, y: 0.38 };
+      const RF = desktop ? 0.17 : 0.2;
+      const scenes = canvases.map((c) => createScene(c.dataset.scene as SceneName, ARCHIVE_NAMES.length));
+      const c2d = canvases.map((c) => c.getContext("2d"));
+      let geos: Geometry[] = [];
+      let colors: Colors = { dot: "#f2ede4", accent: "#ffb547", dim: "#34303c" };
+      const noPtr: Pointer = { x: -1e4, y: -1e4, k: 0 };
+      const dpr = () => Math.min(window.devicePixelRatio || 1, 1.5);
+
+      const readColors = () => {
+        const cs = getComputedStyle(document.documentElement);
+        colors = {
+          dot: cs.getPropertyValue("--color-chalk").trim() || colors.dot,
+          accent: cs.getPropertyValue("--color-signal").trim() || colors.accent,
+          dim: cs.getPropertyValue("--color-rule-strong").trim() || colors.dim,
+        };
+      };
+      const drawOne = (i: number, t: number, ptr: Pointer = noPtr) => {
+        const c = c2d[i];
+        const geo = geos[i];
+        if (!c || !geo) return;
+        const d = dpr();
+        c.setTransform(d, 0, 0, d, 0, 0);
+        c.clearRect(0, 0, geo.w, geo.h);
+        scenes[i].draw(c, geo, colors, t, ptr);
+      };
+      const drawAll = () => canvases.forEach((_, i) => drawOne(i, STILL_T + i * 0.7));
+
+      const layout = () => {
+        geos = canvases.map((c, i) => {
+          const w = c.offsetWidth;
+          const h = c.offsetHeight;
+          const g = Math.max(10, Math.min(16, Math.min(w, h) / 50));
+          const geo: Geometry = { w, h, px: PF.x * w, py: PF.y * h, R: Math.min(w, h) * RF, g };
+          const d = dpr();
+          c.width = Math.round(w * d);
+          c.height = Math.round(h * d);
+          scenes[i].build(geo);
+          return geo;
+        });
+        drawAll();
+        layoutHud();
+      };
+
+      const mo = new MutationObserver(() => {
+        readColors();
+        drawAll();
+      });
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      readColors();
+
+      // ── Still specimens (reduced motion) ──────────────────────────────
+      if (!motion) {
+        const ro = new ResizeObserver(layout);
+        canvases.forEach((c) => ro.observe(c));
+        layout();
+        return () => {
+          ro.disconnect();
+          mo.disconnect();
+        };
+      }
+
+      sc.setAttribute("data-mode", "zoom");
       levels.forEach((el, i) => {
-        el.style.transformOrigin = `${P.x * 100}% ${P.y * 100}%`;
+        el.style.transformOrigin = `${PF.x * 100}% ${PF.y * 100}%`;
         el.style.zIndex = String(i + 1);
       });
 
+      // ── HUD: lens ring, ticks, crosshair, magnification ────────────────
+      function layoutHud() {
+        const svg = hud.current;
+        const geo = geos[0];
+        if (!svg || !geo) return;
+        const { w, h, px, py, R } = geo;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        const ring = svg.querySelector('[data-hud="ring"]');
+        ring?.setAttribute("cx", String(px));
+        ring?.setAttribute("cy", String(py));
+        ring?.setAttribute("r", String(R));
+        let ticks = "";
+        for (let k = 0; k < 24; k++) {
+          const a = (k / 24) * Math.PI * 2;
+          const l = k % 6 === 0 ? 10 : 5;
+          ticks += `M${px + Math.cos(a) * (R + 4)} ${py + Math.sin(a) * (R + 4)}L${px + Math.cos(a) * (R + 4 + l)} ${py + Math.sin(a) * (R + 4 + l)}`;
+        }
+        svg.querySelector('[data-hud="ticks"]')?.setAttribute("d", ticks);
+        const a = R * 1.22;
+        const b = R * 1.62;
+        svg
+          .querySelector('[data-hud="cross"]')
+          ?.setAttribute("d", `M${px - b} ${py}H${px - a}M${px + a} ${py}H${px + b}M${px} ${py - b}V${py - a}M${px} ${py + a}V${py + b}`);
+        // Readout in the top-right corner, like an instrument display, so it
+        // never sits on top of a specimen.
+        const gutter = w >= 1024 ? 96 : w >= 768 ? 64 : 24;
+        const mag = svg.querySelector('[data-hud="mag"]');
+        mag?.setAttribute("x", String(w - gutter));
+        mag?.setAttribute("y", "34");
+        const field = svg.querySelector('[data-hud="field"]');
+        field?.setAttribute("x", String(w - gutter));
+        field?.setAttribute("y", "52");
+      }
+
+      const ro = new ResizeObserver(() => {
+        layout();
+        render();
+      });
+      ro.observe(sc);
+      layout();
+
+      // ── Zoom ──────────────────────────────────────────────────────────
       const state = { p: 0 };
       let home = -1;
+      const magEl = hud.current?.querySelector('[data-hud="mag"]');
+      const fieldEl = hud.current?.querySelector('[data-hud="field"]');
       const render = () => {
         const p = state.p;
+        const R = geos[0]?.R ?? 0;
         levels.forEach((el, i) => {
           const d = p - i;
-          const s = Math.pow(Z, d);
-          // Too small to see, or zoomed far past: skip painting.
           if (d < -2.2 || d > 0.95) {
             el.style.visibility = "hidden";
             return;
           }
           el.style.visibility = "visible";
-          el.style.transform = `scale(${s})`;
-          // A level fades as it zooms past the viewer.
+          el.style.transform = `scale(${Math.pow(Z, d)})`;
           el.style.opacity = d > 0 ? String(1 - smooth((d - 0.3) / 0.5)) : "1";
-          const text = el.querySelector<HTMLElement>("[data-level-text]");
-          if (text) text.style.opacity = String(1 - clamp01(Math.abs(d) * 3.5));
-          // The level waiting in the window gets a thin amber edge, so the
-          // window reads as a way in. Gone before it grows large.
-          el.toggleAttribute("data-next", d > -1.6 && d < -0.45);
+          // In the lens: clipped to it. Near home: the lens opens up.
+          el.style.clipPath =
+            d < -0.02
+              ? `circle(${R * Z * (1 + 8 * smooth((d + 0.4) / 0.4))}px at ${PF.x * 100}% ${PF.y * 100}%)`
+              : "none";
+          const label = el.querySelector<HTMLElement>("[data-level-text]");
+          if (label) label.style.opacity = String(1 - clamp01(Math.abs(d) * 3.5));
         });
-        const h = Math.max(0, Math.min(n - 1, Math.round(p)));
-        if (h !== home) {
-          home = h;
-          levels.forEach((el, i) => el.toggleAttribute("data-home", i === h));
+        const hNow = Math.max(0, Math.min(n - 1, Math.round(p)));
+        if (hNow !== home) {
+          home = hNow;
+          levels.forEach((el, i) => el.toggleAttribute("data-home", i === hNow));
         }
+        const mag = Math.pow(Z, Math.max(0, p));
+        if (magEl) magEl.textContent = `MAG ×${mag < 10 ? mag.toFixed(1) : Math.round(mag)}`;
+        if (fieldEl) fieldEl.textContent = `FIELD ${String(hNow + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
+        if (hud.current) hud.current.style.opacity = String(1 - smooth((p - (n - 2) - 0.45) / 0.5));
       };
 
       const tl = gsap.timeline({
@@ -112,7 +208,7 @@ export default function Lab() {
         scrollTrigger: {
           trigger: stage.current,
           start: "top top",
-          end: `+=${(n - 1) * (ctx.conditions?.desktop ? 90 : 70) + 40}%`,
+          end: `+=${(n - 1) * (desktop ? 90 : 70) + 40}%`,
           pin: true,
           pinType: "fixed",
           pinSpacing: true,
@@ -126,7 +222,70 @@ export default function Lab() {
         .to({}, { duration: TAIL });
       render();
 
-      // ── Thread leg: the dot is the vanishing point ─────────────────────
+      // ── Living specimen: only the home level animates ──────────────────
+      const m = { x: -1e4, y: -1e4, inside: false };
+      let k = 0;
+      let raf = 0;
+      let visible = false;
+      let star = -1;
+      const t0 = performance.now();
+      const loop = (now: number) => {
+        raf = 0;
+        if (!visible) return;
+        const geo = geos[home];
+        if (geo) {
+          k += ((m.inside ? 1 : 0) - k) * 0.12;
+          const s = Math.pow(Z, state.p - home);
+          const ptr: Pointer = {
+            x: geo.px + (m.x - geo.px) / s,
+            y: geo.py + (m.y - geo.py) / s,
+            k,
+          };
+          // Constellation: name the star under the cursor.
+          const scene = scenes[home];
+          star = scene.hit && m.inside ? scene.hit(ptr.x, ptr.y) : -1;
+          const t = tip.current;
+          if (t) {
+            if (star >= 0) {
+              t.textContent = ARCHIVE_NAMES[star] ?? "";
+              t.style.transform = `translate(${m.x + 14}px, ${m.y - 10}px)`;
+              t.style.opacity = "1";
+            } else t.style.opacity = "0";
+          }
+          sc.style.cursor = star >= 0 ? "pointer" : "";
+          drawOne(home, STILL_T + home * 0.7 + (now - t0) / 1000, ptr);
+        }
+        raf = requestAnimationFrame(loop);
+      };
+      ScrollTrigger.create({
+        trigger: root.current,
+        start: "top bottom",
+        end: "bottom top",
+        onToggle: (self) => {
+          visible = self.isActive;
+          thread.setActive("s4", self.isActive);
+          if (visible && !raf) raf = requestAnimationFrame(loop);
+        },
+      });
+
+      const onMove = (e: PointerEvent) => {
+        if (e.pointerType !== "mouse") return;
+        const r = sc.getBoundingClientRect();
+        m.x = e.clientX - r.left;
+        m.y = e.clientY - r.top;
+        m.inside = m.x >= 0 && m.y >= 0 && m.x <= r.width && m.y <= r.height;
+      };
+      const onLeave = () => {
+        m.inside = false;
+      };
+      const onClick = () => {
+        if (star >= 0 && ARCHIVE_NAMES[star]) window.open(repoUrl(ARCHIVE_NAMES[star]), "_blank", "noopener");
+      };
+      sc.addEventListener("pointermove", onMove);
+      sc.addEventListener("pointerleave", onLeave);
+      sc.addEventListener("click", onClick);
+
+      // ── Thread leg: the dot is the crosshair centre ────────────────────
       const end = root.current?.querySelector<HTMLElement>("[data-lab-end]") ?? null;
       const arrive = ScrollTrigger.create({
         trigger: stage.current,
@@ -138,46 +297,45 @@ export default function Lab() {
         order: 4,
         progress: () => arrive.progress,
         point: () => {
-          const r = box.current?.getBoundingClientRect();
-          if (!r) return null;
-          const vp = { x: r.left + P.x * r.width, y: r.top + P.y * r.height };
-          // The last level has no window, so in the second half of the final
-          // zoom the dot leaves the vanishing point and settles as the full
-          // stop after "Everything else". Live rect, so it rides the zoom.
+          const r = sc.getBoundingClientRect();
+          const vp = { x: r.left + PF.x * r.width, y: r.top + PF.y * r.height };
           const t = smooth((state.p - (n - 2) - 0.45) / 0.5);
           if (t <= 0 || !end) return vp;
           const e = end.getBoundingClientRect();
-          const ex = e.left + e.width / 2;
-          const ey = e.top + e.height / 2;
-          return { x: vp.x + (ex - vp.x) * t, y: vp.y + (ey - vp.y) * t };
+          return {
+            x: vp.x + (e.left + e.width / 2 - vp.x) * t,
+            y: vp.y + (e.top + e.height / 2 - vp.y) * t,
+          };
         },
-      });
-      ScrollTrigger.create({
-        trigger: root.current,
-        start: "top bottom",
-        end: "bottom top",
-        onToggle: (self) => thread.setActive("s4", self.isActive),
       });
 
       return () => {
+        cancelAnimationFrame(raf);
+        visible = false;
+        ro.disconnect();
+        mo.disconnect();
+        sc.removeEventListener("pointermove", onMove);
+        sc.removeEventListener("pointerleave", onLeave);
+        sc.removeEventListener("click", onClick);
+        sc.removeAttribute("data-mode");
+        sc.style.cursor = "";
         thread.setLeg("s4", null);
         thread.setActive("s4", false);
-        box.current?.removeAttribute("data-mode");
         levels.forEach((el) => {
           el.removeAttribute("data-home");
-          el.removeAttribute("data-next");
           el.removeAttribute("style");
+          el.querySelector<HTMLElement>("[data-level-text]")?.removeAttribute("style");
         });
       };
     },
     { scope: root, media: true },
   );
 
-  const count = lab.experiments.length + 1;
+  const total = String(lab.experiments.length + 1).padStart(2, "0");
 
   return (
     <section ref={root} id="lab" aria-labelledby="lab-title" className="relative bg-void">
-      <div ref={stage} className="relative flex min-h-dvh flex-col pt-24 pb-10 md:pt-28">
+      <div ref={stage} className="relative flex min-h-dvh flex-col pt-24 md:pt-28">
         <div className="gutter">
           <div className="flex items-baseline justify-between rule-b pb-3">
             <h2 id="lab-title" className="eyebrow">
@@ -187,84 +345,74 @@ export default function Lab() {
           </div>
         </div>
 
-        <div className="gutter flex flex-1 items-center justify-center py-8">
-          <div ref={box} className="lab-box">
-            {lab.experiments.map((x, i) => (
-              <article key={x.name} data-level className="lab-level">
-                <div className="lab-frame">
-                  <div data-level-text className="lab-text">
-                    <span className="numeric text-label text-ash tracking-eyebrow">
-                      {String(i + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
-                    </span>
-                    <h3 className="font-display text-title font-semibold md:text-headline">{x.name}</h3>
-                    <p className="text-body text-slate md:text-lead">{x.line}</p>
-                    <span className="eyebrow">{x.tag}</span>
-                    <a
-                      href={x.href}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      data-lenis-ignore
-                      aria-label={`${x.name} on GitHub (opens in a new tab)`}
-                      className="group mt-1 inline-flex items-center gap-1.5 eyebrow text-chalk transition-colors duration-[--duration-swift] ease-swift hover:text-signal"
-                    >
-                      View on GitHub
-                      <ArrowUpRight className="size-3" strokeWidth={1.5} aria-hidden="true" />
-                    </a>
-                  </div>
-                  <div className="lab-visual">
-                    {x.image ? (
-                      <Image
-                        src={x.image}
-                        alt={x.imageAlt ?? ""}
-                        fill
-                        sizes="(min-width: 768px) 60vw, 90vw"
-                        className="object-cover"
-                        style={{ objectPosition: x.imagePosition ?? "center" }}
-                      />
-                    ) : x.motif ? (
-                      <Motif name={x.motif} />
-                    ) : null}
-                  </div>
-                </div>
-              </article>
-            ))}
-
-            {/* Last level: everything else */}
-            <article data-level className="lab-level">
-              <div className="lab-frame">
-                <div data-level-text className="lab-text">
-                  <span className="numeric text-label text-ash tracking-eyebrow">
-                    {String(count).padStart(2, "0")} / {String(count).padStart(2, "0")}
-                  </span>
-                  <h3 className="font-display text-title font-semibold md:text-headline">
-                    {lab.archive.title}
-                    {/* Where the thread dot comes to rest: the full stop. */}
-                    <span data-lab-end aria-hidden="true" className="ml-[0.06em] inline-block size-[0.2em]" />
-                  </h3>
-                  <p className="text-body text-slate md:text-lead">
-                    {ARCHIVE_COUNT} {lab.archive.line}
-                  </p>
-                  <a
-                    href={lab.archive.href}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    data-lenis-ignore
-                    className="group mt-1 inline-flex h-11 items-center gap-2 rounded-full bg-signal px-5 text-[0.9375rem] font-medium text-signal-contrast transition-transform duration-[--duration-swift] ease-swift hover:-translate-y-0.5"
-                  >
-                    Browse on GitHub
-                    <ArrowUpRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                  </a>
-                </div>
-                <div className="lab-visual">
-                  <ul aria-hidden="true" className="lab-repos">
-                    {lab.archive.repos.map((r) => (
-                      <li key={r}>{r}</li>
-                    ))}
-                  </ul>
-                </div>
+        <div ref={scope} className="lab-scope">
+          {lab.experiments.map((x) => (
+            <article key={x.name} data-level className="lab-level">
+              <canvas data-scene={x.scene} aria-hidden="true" className="lab-canvas" />
+              <div data-level-text className="lab-label">
+                <CornerTicks />
+                <span className="numeric text-label-sm text-signal tracking-eyebrow-wide">
+                  {x.code} / {total}
+                </span>
+                <h3 className="font-display text-title font-semibold">{x.name}</h3>
+                <p className="text-body text-slate">{x.line}</p>
+                <span className="eyebrow">{x.tag}</span>
+                <a
+                  href={x.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  data-lenis-ignore
+                  aria-label={`${x.name} on GitHub (opens in a new tab)`}
+                  className="group mt-1 inline-flex items-center gap-1.5 eyebrow text-chalk transition-colors duration-[--duration-swift] ease-swift hover:text-signal"
+                >
+                  View on GitHub
+                  <ArrowUpRight className="size-3" strokeWidth={1.5} aria-hidden="true" />
+                </a>
               </div>
             </article>
-          </div>
+          ))}
+
+          <article data-level className="lab-level">
+            <canvas data-scene="constellation" aria-hidden="true" className="lab-canvas" />
+            <div data-level-text className="lab-label">
+              <CornerTicks />
+              <span className="numeric text-label-sm text-signal tracking-eyebrow-wide">
+                {lab.archive.code} / {total}
+              </span>
+              <h3 className="font-display text-title font-semibold">
+                {lab.archive.title}
+                {/* Where the thread dot comes to rest: the full stop. */}
+                <span data-lab-end aria-hidden="true" className="ml-[0.06em] inline-block size-[0.2em]" />
+              </h3>
+              <p className="text-body text-slate">
+                {ARCHIVE_COUNT} {lab.archive.line}
+              </p>
+              <ul className="sr-only">
+                {ARCHIVE_NAMES.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+              <a
+                href={lab.archive.href}
+                target="_blank"
+                rel="noreferrer noopener"
+                data-lenis-ignore
+                className="group mt-1 inline-flex h-10 items-center gap-2 rounded-full bg-signal px-4 text-[0.875rem] font-medium text-signal-contrast transition-transform duration-[--duration-swift] ease-swift hover:-translate-y-0.5"
+              >
+                Browse on GitHub
+                <ArrowUpRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              </a>
+            </div>
+          </article>
+
+          <svg ref={hud} aria-hidden="true" className="lab-hud">
+            <circle data-hud="ring" fill="none" />
+            <path data-hud="ticks" fill="none" />
+            <path data-hud="cross" fill="none" />
+            <text data-hud="mag" textAnchor="end" />
+            <text data-hud="field" textAnchor="end" />
+          </svg>
+          <span ref={tip} aria-hidden="true" className="lab-tip" />
         </div>
       </div>
     </section>
