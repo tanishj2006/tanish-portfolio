@@ -464,6 +464,23 @@ html[data-intro="lifting"] .sig-path {
   translate: calc((0.5 - var(--head)) * var(--pw)) 0;
   pointer-events: none;
 }
+/* Phones and narrow tablets: the portrait comes first, laid over the giant
+   name like a poster, and the copy follows. The headline still peeks at the
+   bottom of the first screen. */
+@media (width < 64rem) {
+  #hero {
+    display: flex;
+    flex-direction: column;
+  }
+  .hero-portrait {
+    --ph: min(56svh, 30rem);
+    order: 1;
+    margin-top: -6.5rem;
+  }
+  .hero-copy {
+    order: 2;
+  }
+}
 @media (width >= 64rem) {
   .hero-portrait {
     --ph: min(86dvh, 60rem);
@@ -1494,3 +1511,4 @@ html[data-theme="day"] .id-led[data-lit] {
     touch-action: pan-y;
   }
 }
+

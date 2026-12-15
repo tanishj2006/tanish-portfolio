@@ -103,7 +103,7 @@ export default function Hero() {
       </h1>
 
       {/* ── Front: copy ──────────────────────────────────────────────── */}
-      <div className="pointer-events-none relative z-10 gutter pt-8 lg:flex lg:min-h-[calc(100dvh-var(--nav-h))] lg:flex-col lg:justify-end lg:pt-0 lg:pb-[max(3rem,9vh)]">
+      <div className="hero-copy pointer-events-none relative z-10 gutter pt-8 lg:flex lg:min-h-[calc(100dvh-var(--nav-h))] lg:flex-col lg:justify-end lg:pt-0 lg:pb-[max(3rem,9vh)]">
         <div className="pointer-events-auto flex max-w-[34rem] flex-col gap-6 lg:max-w-[25rem] xl:max-w-[33rem]">
           <p data-hero-fade className="eyebrow opacity-0" style={{ transform: "translateY(10px)" }}>
             {hero.eyebrow}
@@ -155,7 +155,9 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* ── Middle: the portrait ─────────────────────────────────────── */}
+      {/* ── Middle: the portrait ─────────────────────────────────────────
+          Stacked layouts (below lg) reorder in CSS: name, then the portrait
+          over it like a poster, then the copy. Desktop is untouched. */}
       <div data-hero-portrait className="hero-portrait">
         <DotPortrait src="/me/portrait.png" className="absolute inset-0" />
       </div>
