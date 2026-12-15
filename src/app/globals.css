@@ -763,6 +763,17 @@ html[data-theme="day"] .filament {
   background: var(--color-void);
   border: 1px solid var(--color-rule-strong);
 }
+.work-led[data-lit] {
+  background: var(--color-signal);
+  border-color: transparent;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-signal) 16%, transparent),
+    0 0 8px 2px color-mix(in srgb, var(--color-signal) 40%, transparent);
+}
+html[data-theme="day"] .work-led[data-lit] {
+  box-shadow: none;
+}
+
 /* Warm white-gold foil: a narrow sheen band plus a soft glare at the cursor.
  * Opacity and both background positions are set inline by the tilt handler:
  * var() inside these gradient/position lists broke the CSS build. */

@@ -176,6 +176,7 @@ export default function HowIWork() {
 
       // Seeded from the current scroll so a reload mid-page does not ring.
       let lastFall = fall.progress;
+      let docked = false;
       let landed = false;
       const onRow = rows.map(() => false);
 
@@ -243,6 +244,7 @@ export default function HowIWork() {
           const leg = thread.next;
           const lp = leg ? clamp01(leg.progress()) : 0;
           const Q = lp > 0 && leg ? leg.point() : null;
+          docked = !!Q?.docked && lp >= 1;
           if (Q) {
             const e = easeInOut(lp);
             x = lerp(P.x, Q.x, e);
@@ -257,7 +259,8 @@ export default function HowIWork() {
         // Off screen (e.g. the line's end once S2 has scrolled away): hide it,
         // so a dot frozen at the edge never lingers after the ticker stops.
         const off = y < -24 || y > window.innerHeight + 24;
-        el.style.opacity = off ? "0" : "1";
+        el.style.opacity = off || docked ? "0" : "1";
+        docked = false;
         el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${size})`;
       };
 

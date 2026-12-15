@@ -144,14 +144,33 @@ export default function Works() {
         invalidateOnRefresh: true,
       });
 
+      // At rest the dot "docks": the card's own light switches on instead,
+      // so it tilts with the card. The floating dot is only used to travel.
+      let lit = -1;
+      const light = (i: number) => {
+        if (i === lit) return;
+        if (lit >= 0) leds[lit]?.removeAttribute("data-lit");
+        lit = i;
+        if (i >= 0) leds[i]?.setAttribute("data-lit", "");
+      };
+      const dock = (i: number) => {
+        const p = slot(i);
+        const docked = arrive.progress >= 1;
+        light(docked ? i : -1);
+        return p ? { ...p, docked } : null;
+      };
+
       thread.setNext({
         progress: () => arrive.progress,
         point: () => {
           const seg = tl.time() - LEAD;
-          if (seg <= 0) return slot(0);
-          if (seg >= n - 1) return slot(n - 1);
+          if (seg <= 0) return dock(0);
+          if (seg >= n - 1) return dock(n - 1);
           const k = Math.floor(seg);
           const f = seg - k;
+          if (f < 0.01) return dock(k);
+          if (f > 0.99) return dock(k + 1);
+          light(-1);
           const from = slot(k);
           const to = slot(k + 1);
           if (!from || !to) return from ?? to;
@@ -211,6 +230,7 @@ export default function Works() {
       return () => {
         thread.setNext(null);
         thread.setActive("s3", false);
+        light(-1);
         tilts.forEach((t) => {
           t.removeEventListener("pointermove", onMove);
           t.removeEventListener("pointerleave", onLeave);

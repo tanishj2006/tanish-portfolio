@@ -20,7 +20,13 @@
 import { gsap } from "@/lib/gsap";
 
 export type ThreadAnchor = { x: number; y: number; r: number };
-export type ThreadPoint = { x: number; y: number };
+export type ThreadPoint = {
+  x: number;
+  y: number;
+  /** The section is showing the dot itself (e.g. a card's own light, which
+   *  tilts with the card), so the floating dot should hide. */
+  docked?: boolean;
+};
 export type ThreadLeg = {
   /** 0 = dot still at the previous leg's end, 1 = fully arrived. */
   progress(): number;
