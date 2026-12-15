@@ -104,3 +104,12 @@ Each section: plan → approval → build → review → commit.
 - S8 Part D (Lighthouse mobile baseline: Perf 84, A11y 97, BP 96, SEO 100; LCP 3.9s, CLS 0.116): hero entrance moved from GSAP to CSS keyframes (runs from first paint); DotPortrait canvas gets its bleed box in CSS (no shift); Vercel Analytics only renders on Vercel; "Open case study" links get per-project aria-labels; security headers (XFO, nosniff, Referrer-Policy, COOP, Permissions-Policy) in next.config. Contrast flags on S2's dimmed words are the intentional scroll reveal; left as is.
 - S8 Part E: keyboard focus on a hidden Work card or Lab specimen scrolls the pinned timeline to it (focus-visible only). Contrast checked: all text tokens >= 4.5:1 in Night and Day (lowest: brass on raised paper 4.69).
 - S8 Part F: meta description now 'based in Mumbai, working worldwide…'; robots disallows /api/; home reads the live GitHub repo list (same as /work) so Works/Lab counts and the constellation match the archive (24).
+
+### S8.5 Inner pages (2026-12-16)
+- Shared: NavBar takes base="/" + current; SiteFooter (dotted wordmark + row, optional contact strip) used by Contact and inner pages.
+- Case pages (/work/[slug]): opening screenshot in a card frame (the S3 curtain grows into it), kind + title + summary, facts strip (role, year, stack, links with live light), story in three parts (lib/caseStudies.ts), extra screens with scroll reveal, next project via CurtainLink, footer with contact strip.
+- Copy rewritten in plain words (works.ts summaries for Jay Laxmi, Ambika, JurisBridge; caseStudies.ts). No invented numbers; figures only from the live sites (7,360 fixtures; 3.76%; SEBI 91/100).
+- Screens captured from the live sites (desktop, 1400x788 WebP): jaylaxmi x3, ambika x3, nine x3. JurisBridge + Urban Incident screens to come from Tanish.
+- /work: "Everything I've built." header, featured case rows with cursor-following screenshot (fine pointers; thumbnails on phones), repositories list with language chips and a sticky constellation (row hover lights its star, star hover names it).
+- X-Frame-Options SAMEORIGIN (was DENY) so the site can frame itself for responsive checks; other sites still blocked.
+- DotWordmark skips building at width 0 (threw during page transitions).

@@ -42,9 +42,9 @@ export const works: Work[] = [
     title: "Jay Laxmi Light House",
     category: "FULL-STACK & DIGITAL CATALOGUE",
     year: "2026",
-    updated: "2026-10-13",
+    updated: "2026-12-16",
     narrative:
-      "Production lighting catalogue engine architected for high organic discovery and zero layout shift. Engineered with programmatic SEO, localized schema markup, and geo-targeted optimization, delivering near-perfect Lighthouse scores and sub-second edge routing.",
+      "A browsable catalogue for a lighting showroom: 7,360 fixtures across brands and categories, each one a WhatsApp message away. Prices stay off the site on purpose, because the showroom quotes every customer personally.",
     stack: [
       "Next.js",
       "TypeScript",
@@ -63,9 +63,9 @@ export const works: Work[] = [
     title: "Ambika Cycle Stores",
     category: "E-COMMERCE ARCHITECTURE",
     year: "2026",
-    updated: "2026-10-13",
+    updated: "2026-12-16",
     narrative:
-      "Full-scale commercial cycle retail storefront deployed on Zoho Commerce. Engineered end-to-end catalog taxonomy, hierarchical variant groupings, custom styling layers, and integrated cart/checkout flows for seamless multi-device browsing.",
+      "A full online store for a cycling shop, rebuilt on Zoho Commerce. Bike computers, smart trainers, nutrition, apparel and spares, with variants, sale prices and checkout, run day to day by the shop's own team.",
     stack: [
       "Zoho Commerce",
       "Liquid / Custom CSS",
@@ -104,9 +104,9 @@ export const works: Work[] = [
     title: "JurisBridge AI",
     category: "AI SYSTEMS & LEGAL INTELLIGENCE",
     year: "2026",
-    updated: "2026-10-13",
+    updated: "2026-12-16",
     narrative:
-      "AI-powered legal document extraction and intelligence pipeline. Implemented client-side PII scrubbing and automated entity redaction before dispatching structured payloads to generative analysis models.",
+      "An AI assistant that explains legal contracts from your side of the table. Personal details are stripped out on your own device before anything is sent to the model.",
     stack: [
       "Next.js",
       "TypeScript",

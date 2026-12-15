@@ -29,12 +29,15 @@ const INDEX = [
 // a fresh array every render and re-run the observer effect each time.
 const SECTION_IDS = INDEX.map((i) => i.href.slice(1));
 
-export default function NavBar() {
+/** On inner pages pass `base="/"` so the links go back to the home sections,
+ *  and `current` to mark the section the page belongs to (e.g. "work"). */
+export default function NavBar({ base = "", current }: { base?: string; current?: string } = {}) {
   const [open, setOpen] = useState(false);
   const { stop, start } = useSmoothScroll();
   const panelId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const active = useActiveSection(SECTION_IDS);
+  const tracked = useActiveSection(SECTION_IDS);
+  const active = current ?? tracked;
 
   // Lock scrolling behind the overlay via Lenis rather than `overflow: hidden`
   // on <body>: toggling body overflow changes the scrollbar gutter and shifts
@@ -64,7 +67,7 @@ export default function NavBar() {
         className="flex h-[var(--nav-h)] items-center justify-between gutter"
       >
         <a
-          href="#hero"
+          href={base ? "/" : "#hero"}
           aria-label="Tanish Jain, home"
           className="font-display text-[1.375rem] leading-none font-extrabold tracking-[-0.03em] text-chalk lowercase"
         >
@@ -78,7 +81,7 @@ export default function NavBar() {
             return (
               <li key={item.href}>
                 <a
-                  href={item.href}
+                  href={`${base}${item.href}`}
                   aria-current={isActive ? "true" : undefined}
                   // Colour only, so the active state cannot shift the bar.
                   className={`eyebrow transition-colors duration-[--duration-swift] ease-swift hover:text-signal ${
@@ -130,7 +133,7 @@ export default function NavBar() {
             return (
               <li key={item.href}>
                 <a
-                  href={item.href}
+                  href={`${base}${item.href}`}
                   onClick={() => setOpen(false)}
                   aria-current={isActive ? "true" : undefined}
                   className="flex items-baseline gap-4 rule-b gutter py-5"

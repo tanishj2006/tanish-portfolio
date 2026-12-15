@@ -27,6 +27,8 @@ export interface Scene {
   draw(ctx: CanvasRenderingContext2D, geo: Geometry, col: Colors, t: number, ptr: Pointer): void;
   /** Constellation only: index of the star under (x, y). */
   hit?(x: number, y: number): number;
+  /** Constellation only: light star i from outside (-1 for none). */
+  light?(i: number): void;
 }
 
 const TAU = Math.PI * 2;
@@ -395,7 +397,7 @@ function viewfinder(): Scene {
 }
 
 // ── Archive ───────────────────────────────────────────────────────────────
-function constellation(count: number): Scene {
+function constellation(count: number, clearCorner = true): Scene {
   let stars: { x: number; y: number; r: number; ph: number }[] = [];
   let links: [number, number][] = [];
   let hover = -1;
@@ -410,7 +412,7 @@ function constellation(count: number): Scene {
         const x = w * (0.06 + rand() * 0.88);
         const y = h * (0.08 + rand() * 0.84);
         // Keep the label corner (bottom-left) clear.
-        if (x < w * 0.45 && y > h * 0.42) continue;
+        if (clearCorner && x < w * 0.45 && y > h * 0.42) continue;
         if (stars.some((s) => Math.hypot(s.x - x, s.y - y) < g * 4.5)) continue;
         stars.push({ x, y, r: g * (0.22 + rand() * 0.16), ph: rand() * TAU });
       }
@@ -459,10 +461,13 @@ function constellation(count: number): Scene {
       hover = best;
       return best;
     },
+    light(i) {
+      hover = i;
+    },
   };
 }
 
-export function createScene(name: SceneName, count = 21): Scene {
+export function createScene(name: SceneName, count = 21, clearCorner = true): Scene {
   switch (name) {
     case "radar":
       return radar();
@@ -473,6 +478,6 @@ export function createScene(name: SceneName, count = 21): Scene {
     case "viewfinder":
       return viewfinder();
     default:
-      return constellation(count);
+      return constellation(count, clearCorner);
   }
 }

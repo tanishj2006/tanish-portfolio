@@ -8,7 +8,9 @@ import type { NextConfig } from "next";
 // injects inline scripts, so a CSP needs nonces; not worth the risk here.
 // HSTS is added by Vercel on the custom domain.
 const securityHeaders = [
-  { key: "X-Frame-Options", value: "DENY" },
+  // SAMEORIGIN, not DENY: still blocks other sites from framing this one,
+  // but lets the site preview its own pages (e.g. a responsive test page).
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },

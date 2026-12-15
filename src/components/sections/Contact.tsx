@@ -12,7 +12,7 @@
 //              quiet row: ©, tagline (swaps with the theme), back to top.
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, ArrowUpRight, Check, Copy, Mail, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Mail, MessageCircle } from "lucide-react";
 import { useGSAPContext } from "@/hooks/useGSAPContext";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { contact, outro, socials } from "@/lib/content";
@@ -20,7 +20,7 @@ import { thread } from "@/lib/thread";
 import { useSmoothScroll } from "@/components/providers/SmoothScroll";
 import InquiryForm from "@/components/ui/InquiryForm";
 import Estimator from "@/components/ui/Estimator";
-import DotWordmark from "@/components/ui/DotWordmark";
+import SiteFooter, { whatsappHref } from "@/components/layout/SiteFooter";
 
 const MAGNET = 0.32;
 
@@ -135,7 +135,7 @@ export default function Contact() {
     }
   }
 
-  const wa = `https://wa.me/${contact.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(contact.whatsappText)}`;
+  const wa = whatsappHref();
 
   return (
     <section ref={root} id="contact" aria-labelledby="contact-title" className="relative bg-void">
@@ -231,31 +231,7 @@ export default function Contact() {
         </div>
       </div>
 
-      {/* ── Footer ─────────────────────────────────────────────────── */}
-      <footer className="rule-t">
-        <div className="gutter pt-10 md:pt-14">
-          <DotWordmark text="tanish.dev" />
-        </div>
-        <div className="gutter flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between">
-          <span className="numeric text-label text-ash tracking-eyebrow uppercase">
-            <span suppressHydrationWarning>© {new Date().getFullYear()}</span> Tanish Jain
-          </span>
-          <span className="eyebrow">
-            <span className="tagline-night">Built after dark in Mumbai</span>
-            <span className="tagline-day">Built in daylight in Mumbai</span>
-          </span>
-          <span className="flex items-center">
-            <button
-              type="button"
-              onClick={() => scrollTo(0)}
-              className="group inline-flex items-center gap-2 eyebrow text-ash transition-colors hover:text-signal"
-            >
-              Back to top
-              <ArrowUp className="size-3 transition-transform group-hover:-translate-y-0.5" strokeWidth={1.5} aria-hidden="true" />
-            </button>
-          </span>
-        </div>
-      </footer>
+      <SiteFooter />
     </section>
   );
 }

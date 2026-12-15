@@ -47,6 +47,9 @@ export default function DotWordmark({ text }: { text: string }) {
 
     const build = () => {
       W = w.offsetWidth;
+      // Not laid out yet (e.g. mid page transition): the ResizeObserver
+      // calls build again once it has a size.
+      if (W < 40) return;
       step = Math.max(5, Math.min(10, W / 130));
       // Fit the word to the width.
       const probe = document.createElement("canvas").getContext("2d");
