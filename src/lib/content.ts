@@ -193,24 +193,19 @@ export const socials: SocialLink[] = [
 ];
 
 export const currently = {
-  eyebrow: "CURRENTLY",
-
-  // The eyebrow above already reads CURRENTLY, so the line itself does not
-  // repeat the prefix or the band renders "CURRENTLY CURRENTLY: ...".
-  line: "Architecting client platforms, experimenting with AI workflows & low-latency runtimes, and building in the open.",
-
-  // Shown as a mono stamp beside the line. Update it when the line changes.
-  since: "Q4 2026",
+  buildingLabel: "NOW BUILDING",
+  building: "A SaaS product for a client, plus websites, online stores and my own side projects.",
+  commitLabel: "LAST COMMIT",
+  timeLabel: "LOCAL TIME",
+  replies: "Usually replies within a day.",
 } as const;
 
 /** Marquee ticker. Rendered twice to form a seamless loop. */
 export const ticker: string[] = [
-  "AVAILABLE FOR COLLABORATION",
-  "FULL-STACK ENGINEERING",
-  "SYSTEMS",
-  "INTERFACE",
-  "RENDER LOOP",
-  "MUMBAI, IN",
+  "Available for work",
+  "Websites · Stores · Web apps",
+  "Based in Mumbai · Working worldwide",
+  "Next.js · React · Node · Python",
 ];
 
 export const inquiry = {
