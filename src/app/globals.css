@@ -474,11 +474,22 @@ html[data-intro="lifting"] .sig-path {
   }
   .hero-portrait {
     --ph: min(56svh, 30rem);
+    /* Same size as .hero-name, so the offsets below track the letters. */
+    --F: clamp(4.25rem, min(21vw, 30vh), 17rem);
+    --g: var(--gutter-sm);
     order: 1;
-    margin-top: -6.5rem;
+    /* Pulled up so the head overlaps the bottom of "TAN", and placed left
+       so the head only clips the start of "J" and "AIN" stays readable. */
+    margin: calc(-1.5 * var(--F)) 0 0;
+    translate: calc(var(--g) + 0.5 * var(--F) - var(--head) * var(--pw)) 0;
   }
   .hero-copy {
     order: 2;
+  }
+}
+@media (48rem <= width < 64rem) {
+  .hero-portrait {
+    --g: var(--gutter-md);
   }
 }
 @media (width >= 64rem) {
