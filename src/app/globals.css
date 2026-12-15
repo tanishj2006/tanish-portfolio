@@ -1209,10 +1209,33 @@ html[data-theme="day"] .id-led[data-lit] {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  height: 19rem;
   padding: 1.4rem 1.5rem;
   border-radius: 1.25rem;
   border: 1px solid var(--color-rule);
   background: var(--color-ink);
+}
+.estimator-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 1rem;
+}
+.estimator-lines {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-rule-strong) transparent;
+}
+.estimator-lines[data-more] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
 }
 .estimator-dots {
   display: flex;
@@ -1400,6 +1423,7 @@ html[data-theme="day"] .id-led[data-lit] {
   padding-block: 0.24em;
   margin-block: -0.24em;
 }
+
 
 
 

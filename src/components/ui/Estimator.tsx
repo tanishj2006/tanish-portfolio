@@ -11,7 +11,7 @@
 // Without the API key (503), on the rate limit (429) or on any error, the
 // checklist still works by hand. Time only, never price.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { ADDONS, BASES, estimate, type AddonId, type BaseId } from "@/lib/estimate";
 
@@ -28,6 +28,19 @@ export default function Estimator() {
   const [summary, setSummary] = useState("");
 
   const est = estimate(base, addons, other);
+
+  // The result panel has a fixed height so both columns stay aligned; a long
+  // breakdown scrolls inside it. A bottom fade shows only while there is more
+  // below.
+  const linesRef = useRef<HTMLUListElement>(null);
+  const fade = (el: HTMLElement) => {
+    const more = el.scrollHeight - el.scrollTop - el.clientHeight > 2;
+    if (more) el.dataset.more = "";
+    else delete el.dataset.more;
+  };
+  useEffect(() => {
+    if (linesRef.current) fade(linesRef.current);
+  });
 
   async function read() {
     if (idea.trim().length < 8) return;
@@ -163,6 +176,7 @@ export default function Estimator() {
 
       {/* Result */}
       <div className="estimator-result" aria-live="polite">
+        <div className="estimator-body">
         {!est ? (
           <p className="text-body text-ash">Pick a project type or describe your idea to see a timeline.</p>
         ) : est.label ? (
@@ -180,7 +194,12 @@ export default function Estimator() {
                 <span key={i} data-solid={i < solid || undefined} />
               ))}
             </div>
-            <ul className="flex flex-col gap-1">
+            <ul
+              ref={linesRef}
+              onScroll={(e) => fade(e.currentTarget)}
+              data-lenis-prevent
+              className="estimator-lines"
+            >
               {est.lines.map((l) => (
                 <li key={l.label} className="flex justify-between gap-4 text-caption text-slate">
                   <span>{l.label}</span>
@@ -197,6 +216,7 @@ export default function Estimator() {
             That one needs a proper look. Send it over and I&apos;ll give you a timeline after a quick call.
           </p>
         )}
+        </div>
         <p className="text-caption text-ash">Rough estimate. The final timeline comes after a quick call.</p>
         <button
           type="button"

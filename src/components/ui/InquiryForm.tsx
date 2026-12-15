@@ -257,7 +257,7 @@ export default function InquiryForm() {
       >
         <textarea
           id={`${uid}-message`}
-          rows={7}
+          rows={9}
           value={fields.message}
           onChange={(e) => set("message")(e.target.value)}
           aria-invalid={errors.message ? true : undefined}
