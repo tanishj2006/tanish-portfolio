@@ -9,6 +9,7 @@ import SmoothScroll from "@/components/providers/SmoothScroll";
 import Grain from "@/components/layout/Grain";
 import SkipLink from "@/components/layout/SkipLink";
 import CursorRing from "@/components/ui/CursorRing";
+import PageCurtain from "@/components/layout/PageCurtain";
 import { THEME_COLOR, themeScript } from "@/lib/theme";
 import Script from "next/script";
 import "./globals.css";
@@ -127,6 +128,7 @@ export default function RootLayout({
         </SmoothScroll>
         <Grain />
         <CursorRing />
+        <PageCurtain />
         <Analytics />
       </body>
     </html>

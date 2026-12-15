@@ -238,9 +238,19 @@ export default function HowIWork() {
           x = lerp(B.x, H0.x, e);
           y = lerp(B.y, H0.y, e);
         } else {
+          // On the line, or travelling on into the next section's leg.
           const P = headPoint(c);
-          x = P.x;
-          y = P.y;
+          const leg = thread.next;
+          const lp = leg ? clamp01(leg.progress()) : 0;
+          const Q = lp > 0 && leg ? leg.point() : null;
+          if (Q) {
+            const e = easeInOut(lp);
+            x = lerp(P.x, Q.x, e);
+            y = lerp(P.y, Q.y, e);
+          } else {
+            x = P.x;
+            y = P.y;
+          }
         }
         lastFall = a;
 
@@ -251,25 +261,22 @@ export default function HowIWork() {
         el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${size})`;
       };
 
-      // Only tick while S2 is anywhere near the viewport.
+      // Tick while S2 (or a later section carrying the dot) is near the
+      // viewport. thread.ts runs one shared ticker for all of them.
+      thread.setRender(render);
       ScrollTrigger.create({
         trigger: root.current,
         start: "top bottom",
         end: "bottom top",
-        onToggle(self) {
-          if (self.isActive) gsap.ticker.add(render);
-          else {
-            render();
-            gsap.ticker.remove(render);
-          }
-        },
+        onToggle: (self) => thread.setActive("s2", self.isActive),
       });
       render();
 
       void document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
       return () => {
-        gsap.ticker.remove(render);
+        thread.setActive("s2", false);
+        thread.setRender(null);
         ScrollTrigger.removeEventListener("refresh", measureRows);
         thread.setHidden(false);
         list.current?.removeAttribute("data-armed");

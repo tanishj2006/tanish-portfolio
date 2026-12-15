@@ -1,236 +1,355 @@
 "use client";
-// src/components/sections/Works.tsx — Act III: Selected Works / Artifacts
+// src/components/sections/Works.tsx — S3: Selected work
 //
-// A sticky stacked deck. Each article sticks beneath the masthead at a
-// slightly lower offset than the one before, so as you scroll the next work
-// slides over the last and the stack stays visible at the top edge.
+// Five projects as a deck of holo cards.
 //
-// Why CSS sticky and not a second ScrollTrigger pin:
-//   Act II already owns a pin. Pinning four more elements means four more
-//   pin-spacers, and every refresh re-measures and re-writes all of them —
-//   which is exactly the layout thrash this section is supposed to avoid.
-//   `position: sticky` is native, needs no spacer, costs nothing to unpin,
-//   and cannot leak. ScrollTrigger is used only to scrub the compress, so
-//   there is nothing to unpin here at all.
+//   Desktop (motion)  the stage pins. Cards sit stacked on the right; each
+//                     scroll step deals the front card off to the left and
+//                     the next rises. The text column on the left swaps to
+//                     the front card's project. The amber thread dot arrives
+//                     from S2 and sits in the front card's "status light",
+//                     hopping to each new card as it comes forward.
+//   Hover             the front card tilts up to 8° toward the cursor and a
+//                     warm gold foil sheen slides across it.
+//   Click             the card grows to fill the screen and the case study
+//                     opens underneath it (PageCurtain).
+//   Mobile            no pin: a horizontal swipe deck with snapping.
+//   Reduced motion    a plain vertical list, plain links.
 //
-// Reduced motion is handled in CSS, not JS: `motion-safe:sticky` means the
-// deck is a plain vertical list with rule dividers when the user asks for
-// reduced motion, with no class swap after hydration and so no flash.
+// One DOM for every mode: each <article> holds its own text and card. In the
+// pinned mode (data-mode="stack", set by JS) all articles share one grid
+// cell, so their text overlaps on the left and their cards stack on the
+// right. Without JS the same markup is a readable list. All text is
+// server-rendered and every card is a real link.
 
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useGSAPContext } from "@/hooks/useGSAPContext";
-import { gsap } from "@/lib/gsap";
-import { works, WORK_COUNT } from "@/lib/works";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { works, WORK_COUNT, workSummary } from "@/lib/works";
 import { ARCHIVE_COUNT } from "@/lib/archive";
-import CornerTicks from "@/components/ui/CornerTicks";
+import { thread } from "@/lib/thread";
+import { openCurtain } from "@/components/layout/PageCurtain";
+
+const STACK_Y = 16; // px each card behind sits higher
+const STACK_S = 0.045; // scale step per card behind
+const LEAD = 0.3; // timeline: hold before the first deal
+const TAIL = 0.6; // timeline: hold after the last deal
+const MAX_TILT = 8;
+
+const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
+const smooth = (t: number) => t * t * (3 - 2 * t);
 
 export default function Works() {
   const root = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const deck = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const motionOk = useRef(false);
 
   useGSAPContext(
     (ctx) => {
-      if (!ctx.conditions?.motion) return;
+      motionOk.current = !!ctx.conditions?.motion;
+      if (!ctx.conditions?.motion || !ctx.conditions?.desktop) return;
 
-      const cards = gsap.utils.toArray<HTMLElement>("[data-work-card]");
+      const items = gsap.utils.toArray<HTMLElement>("[data-work]");
+      const cards = gsap.utils.toArray<HTMLElement>("[data-card]");
+      const leds = gsap.utils.toArray<HTMLElement>("[data-led]");
+      const n = cards.length;
+      if (!n || !deck.current) return;
 
-      // Each card compresses as the NEXT one arrives over it. The last card
-      // has nothing stacking on top, so it is left alone.
-      //
-      // Scale goes on the <article> and opacity goes on the inner body, and
-      // that split is the whole trick. Fading the article itself makes its
-      // own background translucent, so every card already stacked underneath
-      // shows straight through it and the deck turns into a pile of
-      // overlapping text. Keeping the article opaque means it reliably
-      // covers its predecessors; only its contents dim.
-      cards.forEach((card, i) => {
-        const next = cards[i + 1];
-        if (!next) return;
+      deck.current.setAttribute("data-mode", "stack");
 
-        const body = card.querySelector("[data-work-body]");
-
-        const trigger = {
-          trigger: next,
-          start: "top 80%",
-          end: "top top",
-          scrub: 0.5,
-          invalidateOnRefresh: true,
-        } as const;
-
-        gsap.to(card, { scale: 0.94, ease: "none", scrollTrigger: trigger });
-        if (body) {
-          gsap.to(body, {
-            opacity: 0.25,
-            ease: "none",
-            scrollTrigger: trigger,
-          });
-        }
+      // Rest positions: card j sits j places back in the stack.
+      cards.forEach((card, j) => {
+        gsap.set(card, {
+          y: -j * STACK_Y,
+          scale: 1 - j * STACK_S,
+          opacity: j > 3 ? 0 : 1,
+          transformOrigin: "50% 0%",
+        });
       });
+
+      let activeIdx = -1;
+      const setActive = (i: number) => {
+        if (i === activeIdx) return;
+        activeIdx = i;
+        items.forEach((el, j) => el.toggleAttribute("data-active", j === i));
+      };
+      setActive(0);
+
+      const tl = gsap.timeline({
+        defaults: { duration: 1 },
+        onUpdate: () => {
+          const seg = tl.time() - LEAD;
+          setActive(Math.max(0, Math.min(n - 1, Math.floor(seg + 0.5))));
+        },
+        scrollTrigger: {
+          trigger: stage.current,
+          start: "top top",
+          end: `+=${(n - 1) * 80 + 60}%`,
+          pin: true,
+          pinType: "fixed",
+          pinSpacing: true,
+          anticipatePin: 1,
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+        },
+      });
+      tl.to({}, { duration: LEAD }, 0);
+      for (let k = 0; k < n - 1; k++) {
+        const at = LEAD + k;
+        tl.to(
+          cards[k],
+          { xPercent: -125, yPercent: 10, rotation: -9, opacity: 0, ease: "power2.in" },
+          at,
+        );
+        for (let j = k + 1; j < n; j++) {
+          const back = j - k - 1;
+          tl.to(
+            cards[j],
+            { y: -back * STACK_Y, scale: 1 - back * STACK_S, opacity: back > 3 ? 0 : 1, ease: "power2.inOut" },
+            at,
+          );
+        }
+      }
+      tl.to({}, { duration: TAIL });
+
+      // ── Thread leg: from the S2 line to the front card's status light ──
+      // Where card i's light sits when that card is at the front, from
+      // layout boxes (offsets ignore transforms, so tilt and the deal never
+      // skew it).
+      const slot = (i: number) => {
+        const s = stage.current?.getBoundingClientRect();
+        const led = leds[i];
+        if (!s || !led) return null;
+        let x = led.offsetLeft + led.offsetWidth / 2;
+        let y = led.offsetTop + led.offsetHeight / 2;
+        let el: HTMLElement | null = led.offsetParent as HTMLElement | null;
+        while (el && el !== stage.current) {
+          x += el.offsetLeft;
+          y += el.offsetTop;
+          el = el.offsetParent as HTMLElement | null;
+        }
+        return { x: s.left + x, y: s.top + y };
+      };
+
+      const arrive = ScrollTrigger.create({
+        trigger: stage.current,
+        start: "top bottom",
+        end: "top top",
+        invalidateOnRefresh: true,
+      });
+
+      thread.setNext({
+        progress: () => arrive.progress,
+        point: () => {
+          const seg = tl.time() - LEAD;
+          if (seg <= 0) return slot(0);
+          if (seg >= n - 1) return slot(n - 1);
+          const k = Math.floor(seg);
+          const f = seg - k;
+          const from = slot(k);
+          const to = slot(k + 1);
+          if (!from || !to) return from ?? to;
+          // Hop: up off the departing card, down onto the arriving one.
+          const e = smooth(f);
+          return {
+            x: from.x + (to.x - from.x) * e,
+            y: from.y + (to.y - from.y) * e - Math.sin(Math.PI * f) * 44,
+          };
+        },
+      });
+      ScrollTrigger.create({
+        trigger: root.current,
+        start: "top bottom",
+        end: "bottom top",
+        onToggle: (self) => thread.setActive("s3", self.isActive),
+      });
+
+      // ── Tilt + foil on the front card ─────────────────────────────────
+      const tilts = gsap.utils.toArray<HTMLElement>("[data-tilt]");
+      const quick = tilts.map((t) => ({
+        rx: gsap.quickTo(t, "rotationX", { duration: 0.5, ease: "power3" }),
+        ry: gsap.quickTo(t, "rotationY", { duration: 0.5, ease: "power3" }),
+      }));
+      tilts.forEach((t) => gsap.set(t, { transformPerspective: 900 }));
+      const foils = tilts.map((t) => t.querySelector<HTMLElement>(".work-foil"));
+      const onMove = (e: PointerEvent) => {
+        if (e.pointerType !== "mouse") return;
+        const t = e.currentTarget as HTMLElement;
+        const i = tilts.indexOf(t);
+        const r = t.getBoundingClientRect();
+        const nx = clamp01((e.clientX - r.left) / r.width) - 0.5;
+        const ny = clamp01((e.clientY - r.top) / r.height) - 0.5;
+        quick[i].ry(nx * 2 * MAX_TILT);
+        quick[i].rx(-ny * 2 * MAX_TILT);
+        const foil = foils[i];
+        if (foil) {
+          // Layer 1 (glare, 200% wide): position (1 - cursor) puts its centre
+          // under the cursor. Layer 2: the sheen band slides with the tilt.
+          foil.style.backgroundPosition = `${(0.5 - nx) * 100}% ${(0.5 - ny) * 100}%, ${50 + nx * 70}% ${50 + ny * 70}%`;
+          foil.style.opacity = "1";
+        }
+      };
+      const onLeave = (e: PointerEvent) => {
+        const t = e.currentTarget as HTMLElement;
+        const i = tilts.indexOf(t);
+        quick[i].rx(0);
+        quick[i].ry(0);
+        const foil = foils[i];
+        if (foil) foil.style.opacity = "0";
+      };
+      tilts.forEach((t) => {
+        t.addEventListener("pointermove", onMove);
+        t.addEventListener("pointerleave", onLeave);
+      });
+
+      return () => {
+        thread.setNext(null);
+        thread.setActive("s3", false);
+        tilts.forEach((t) => {
+          t.removeEventListener("pointermove", onMove);
+          t.removeEventListener("pointerleave", onLeave);
+        });
+        deck.current?.removeAttribute("data-mode");
+        items.forEach((el) => el.removeAttribute("data-active"));
+      };
     },
     { scope: root, media: true },
   );
 
-  return (
-    <section
-      ref={root}
-      id="work"
-      className="relative bg-void scroll-mt-[var(--nav-h)]"
-    >
-      {/* ── Act marker ───────────────────────────────────────────────── */}
-      <div className="flex items-baseline justify-between rule-b gutter pt-24 pb-3 md:pt-28">
-        {/* A real <h2>: the project titles below are <h3>, and without a
-            level-2 heading above them the document outline jumps h1 -> h3.
-            Styled as an eyebrow — a heading does not have to be loud. */}
-        <h2 className="eyebrow">
-          ACT III <span className="text-chalk">/ Selected Works</span>
-        </h2>
-        <span className="numeric text-label-sm text-ash tracking-eyebrow-wide">
-          003
-        </span>
-      </div>
+  const onCardClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string, src?: string) => {
+    if (!motionOk.current || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    const rect = e.currentTarget.getBoundingClientRect();
+    router.prefetch(href);
+    void openCurtain({ rect, src }).then(() => router.push(href));
+  };
 
-      {/* ── The deck ─────────────────────────────────────────────────── */}
-      <div className="relative">
-        {works.map((work, i) => {
-          const index = String(i + 1).padStart(2, "0");
-          return (
-            <article
-              key={work.id}
-              data-work-card
-              // transform-origin at the top edge so a compressing card
-              // shrinks away from the viewport top, keeping its own metadata
-              // header visible as the next card covers the body.
-              style={{
-                top: `calc(var(--nav-h) + ${i * 0.75}rem)`,
-                transformOrigin: "50% 0%",
-              }}
-              className="relative bg-void rule-t gutter py-10 motion-safe:sticky md:py-14"
-            >
-              <div data-work-body>
-                {/* Metadata header */}
-                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pb-8 md:pb-10">
-                  <span className="numeric text-label text-ash tracking-eyebrow">
-                    {index} <span className="text-ash">{"//"}</span>{" "}
-                    {WORK_COUNT}
+  return (
+    <section ref={root} id="work" aria-labelledby="work-title" className="relative bg-void">
+      <div ref={stage} className="relative flex min-h-dvh flex-col pt-24 pb-10 md:pt-28">
+        {/* ── Header ──────────────────────────────────────────────────── */}
+        <div className="gutter">
+          <div className="flex items-baseline justify-between rule-b pb-3">
+            <h2 id="work-title" className="eyebrow">
+              03 <span className="text-chalk">/ Selected work</span>
+            </h2>
+            <span className="numeric text-label-sm text-ash tracking-eyebrow-wide">
+              {WORK_COUNT} PROJECTS
+            </span>
+          </div>
+        </div>
+
+        {/* ── The deck ────────────────────────────────────────────────── */}
+        <div ref={deck} className="work-deck gutter flex-1">
+          {works.map((work, i) => {
+            const index = String(i + 1).padStart(2, "0");
+            const href = `/work/${work.id}`;
+            return (
+              <article
+                key={work.id}
+                data-work
+                className="work-item"
+                style={{ zIndex: works.length - i }}
+              >
+                {/* Text */}
+                <div className="work-text">
+                  <span aria-hidden="true" className="font-display text-display leading-none text-chalk/10">
+                    {index}
                   </span>
+                  <span className="numeric text-label text-ash tracking-eyebrow">
+                    {index} {"//"} {WORK_COUNT} · {work.year}
+                  </span>
+                  <h3 className="font-display text-headline font-semibold tracking-editorial">
+                    {work.title}
+                  </h3>
                   <span className="eyebrow text-slate">{work.category}</span>
-                  <span className="numeric text-label text-ash tracking-eyebrow">
-                    {work.year}
-                  </span>
+                  <p className="measure text-lead text-slate">{workSummary(work)}</p>
+                  <ul className="flex flex-wrap gap-2" aria-label="Built with">
+                    {work.stack.slice(0, 4).map((tech) => (
+                      <li
+                        key={tech}
+                        className="numeric rounded-full border border-rule px-3 py-1.5 text-label-sm text-ash tracking-eyebrow uppercase"
+                      >
+                        {tech}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
+                    <Link
+                      href={href}
+                      onClick={(e) => onCardClick(e, href, work.image)}
+                      className="group inline-flex h-11 items-center gap-2 rounded-full bg-signal px-5 text-[0.9375rem] font-medium text-signal-contrast transition-transform duration-[--duration-swift] ease-swift hover:-translate-y-0.5"
+                    >
+                      Open case study
+                      <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                    </Link>
+                    {work.live && <ExtLink href={work.live} label="Live site" title={work.title} />}
+                    {work.source && <ExtLink href={work.source} label="Source" title={work.title} />}
+                  </div>
                 </div>
 
-                <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-                  {/* ── Text column ──────────────────────────────────── */}
-                  <div className="flex flex-col gap-7 lg:col-span-6">
-                    <h3 className="font-display text-headline tracking-editorial font-semibold uppercase">
-                      {/* Hairline underline grows on hover; it is a
-                        transform on a 1px box, so no reflow. */}
-                      <span className="group relative inline-block">
-                        {work.title}
-                        <span
-                          aria-hidden="true"
-                          className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-signal transition-transform duration-[--duration-editorial] ease-editorial group-hover:scale-x-100"
-                        />
-                      </span>
-                    </h3>
-
-                    <p className="measure text-lead text-slate">
-                      {work.narrative}
-                    </p>
-
-                    {/* Stack chips */}
-                    <ul className="flex flex-wrap gap-2">
-                      {work.stack.map((tech) => (
-                        <li
-                          key={tech}
-                          className="numeric border border-rule px-2.5 py-1.5 text-label text-ash tracking-eyebrow uppercase"
-                        >
-                          {tech}
-                        </li>
-                      ))}
-                    </ul>
-
-                    {/* Action triggers — only rendered when the link exists. */}
-                    {(work.live || work.source) && (
-                      <div className="flex flex-wrap gap-x-8 gap-y-3 pt-1">
-                        {work.live && (
-                          <WorkLink
-                            href={work.live}
-                            label="VIEW ARTIFACT"
-                            // Without the title these read as four identical
-                            // links in a screen reader's link list.
-                            title={work.title}
-                            primary
-                          />
-                        )}
-                        {work.source && (
-                          <WorkLink
-                            href={work.source}
-                            label="SOURCE"
-                            title={work.title}
+                {/* Card */}
+                <div className="work-card-slot">
+                  <div data-card className="work-card">
+                    <Link
+                      href={href}
+                      data-tilt
+                      onClick={(e) => onCardClick(e, href, work.image)}
+                      aria-label={`Open case study: ${work.title}`}
+                      className="work-card-tilt"
+                    >
+                      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-void">
+                        {work.image && (
+                          <Image
+                            src={work.image}
+                            alt={work.imageAlt ?? `${work.title} interface`}
+                            fill
+                            sizes="(min-width: 768px) 55vw, 86vw"
+                            className="object-cover object-top"
                           />
                         )}
                       </div>
-                    )}
-                  </div>
-
-                  {/* ── Preview ──────────────────────────────────────── */}
-                  <div className="lg:col-span-6">
-                    {/* 16:9, not 4:3. The screenshots are 2000x1106 (1.81:1);
-                      in a 4:3 frame object-cover would crop roughly a quarter
-                      off each side and lose the navigation and page edges
-                      that make them readable as real sites. */}
-                    <div className="relative aspect-[16/9] w-full border border-rule bg-ink">
-                      {work.image ? (
-                        <Image
-                          src={work.image}
-                          alt={work.imageAlt ?? `${work.title} interface`}
-                          fill
-                          // The preview is half the grid from lg up and full
-                          // width below, so Next generates the right srcset
-                          // instead of shipping a 2000px file to a phone.
-                          sizes="(min-width: 1024px) 50vw, 100vw"
-                          className="object-cover"
-                        />
-                      ) : (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <span className="numeric text-label-sm text-ash tracking-eyebrow-wide uppercase">
-                            {work.id} / source only
-                          </span>
-                        </div>
-                      )}
-
-                      <CornerTicks />
-                    </div>
+                      <div className="flex items-baseline justify-between gap-4 px-1 pt-3">
+                        <span className="numeric truncate text-label text-chalk tracking-eyebrow uppercase">
+                          {work.title}
+                        </span>
+                        <span className="numeric text-label-sm text-ash tracking-eyebrow-wide">
+                          {index} / {work.year}
+                        </span>
+                      </div>
+                      <span data-led aria-hidden="true" className="work-led" />
+                      <span aria-hidden="true" className="work-foil" />
+                    </Link>
                   </div>
                 </div>
-              </div>
-            </article>
-          );
-        })}
+              </article>
+            );
+          })}
+        </div>
       </div>
 
-      {/* ── Archive trigger ──────────────────────────────────────────── */}
-      {/* Outside the sticky deck on purpose: inside it, this would stick and
-          stack along with the cards instead of ending the act. */}
-      <div className="gutter pt-12 pb-20 md:pt-16 md:pb-24">
+      {/* ── Archive link ──────────────────────────────────────────────── */}
+      <div className="gutter pb-20 md:pb-24">
         <Link
           href="/work"
-          className="group flex flex-col gap-3 border border-neutral-800 px-6 py-7 transition-colors duration-[--duration-swift] ease-swift hover:invert-surface sm:flex-row sm:items-center sm:justify-between md:px-8 md:py-8"
+          className="group flex flex-col gap-3 rounded-2xl border border-rule px-6 py-6 transition-colors duration-[--duration-swift] ease-swift hover:border-signal sm:flex-row sm:items-center sm:justify-between md:px-8"
         >
           <span className="inline-flex items-center gap-2.5 eyebrow text-chalk">
-            [ALL ARTIFACTS &amp; EXPERIMENTS {"//"} ARCHIVE
+            All projects and experiments
             <ArrowUpRight
               className="size-3.5 transition-transform duration-[--duration-swift] ease-editorial group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               strokeWidth={1.5}
               aria-hidden="true"
             />
-            ]
           </span>
           <span className="numeric text-label text-ash tracking-eyebrow">
-            {WORK_COUNT} FEATURED {"/"} {ARCHIVE_COUNT} TOTAL
+            {WORK_COUNT} FEATURED / {ARCHIVE_COUNT} TOTAL
           </span>
         </Link>
       </div>
@@ -238,17 +357,7 @@ export default function Works() {
   );
 }
 
-function WorkLink({
-  href,
-  label,
-  title,
-  primary = false,
-}: {
-  href: string;
-  label: string;
-  title: string;
-  primary?: boolean;
-}) {
+function ExtLink({ href, label, title }: { href: string; label: string; title: string }) {
   return (
     <a
       href={href}
@@ -256,17 +365,14 @@ function WorkLink({
       rel="noreferrer noopener"
       aria-label={`${label}: ${title} (opens in a new tab)`}
       data-lenis-ignore
-      className={`group inline-flex items-center gap-1.5 eyebrow transition-colors duration-[--duration-swift] ease-swift ${
-        primary ? "text-chalk hover:text-signal" : "text-ash hover:text-chalk"
-      }`}
+      className="group inline-flex items-center gap-1.5 eyebrow text-chalk transition-colors duration-[--duration-swift] ease-swift hover:text-signal"
     >
-      [{label}
+      {label}
       <ArrowUpRight
         className="size-3 transition-transform duration-[--duration-swift] ease-editorial group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         strokeWidth={1.5}
         aria-hidden="true"
       />
-      ]
     </a>
   );
 }

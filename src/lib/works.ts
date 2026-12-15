@@ -1,6 +1,6 @@
 // src/lib/works.ts
 //
-// The four featured works in Act III. Everything here is real: live URLs,
+// The five featured works in S3 (Selected work). Everything here is real: live URLs,
 // public repositories, and narratives written from the projects themselves
 // rather than from their names.
 //
@@ -121,13 +121,12 @@ export const works: Work[] = [
   },
   {
     // Narrative written from the repository's own README and package.json,
-    // not from the project name. No screenshot by choice: this one ships as
-    // source only.
+    // not from the project name.
     id: "urban-incident",
     title: "Urban Incident Response",
     category: "MULTIMODAL AI & CIVIC SYSTEMS",
     year: "2026",
-    updated: "2026-10-13",
+    updated: "2026-12-15",
     narrative:
       "Turns fragmented citizen reports (photographs, written descriptions, voice notes and GPS) into structured, de-duplicated, prioritised incidents routed to the department that owns them. The human-in-the-loop rules are enforced in code rather than documented: closure refuses without post-action evidence, a priority override is stored beside the recommendation instead of replacing it, and a low-confidence category is withheld into a triage queue. Every intake emits a trace of what each pipeline stage did and how long it took.",
     stack: [
@@ -138,8 +137,17 @@ export const works: Work[] = [
       "Geo-temporal Dedup",
     ],
     source: "https://github.com/tanishj2006/Urban-Incident-Response",
+    image: "/work/urban-incident.webp",
+    imageAlt:
+      'Urban Incident Response overview: the headline "Every report, handled and checked.", a nine-step strip from Receive to Escalate if late, and live counters for open, urgent, running-late, repeat and closed incidents.',
   },
 ];
+
+/** First sentence of the narrative: the one-line summary on the S3 deck. */
+export function workSummary(w: Work): string {
+  const i = w.narrative.indexOf(". ");
+  return i > 0 ? w.narrative.slice(0, i + 1) : w.narrative;
+}
 
 export const WORK_COUNT = String(works.length).padStart(2, "0");
 

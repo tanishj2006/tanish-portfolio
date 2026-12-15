@@ -1,21 +1,53 @@
 // src/lib/thread.ts — the amber thread
 //
-// One dot leaves the hero portrait and travels down the page (S2 onward).
-// The portrait owns that dot while it is home; the section that carries it
-// owns it once it leaves. This tiny store is the handshake between them:
+// One dot leaves the hero portrait and travels down the page. Each section
+// it passes through owns one leg of the trip. This module is the handshake:
 //
 //   portrait  registers a getter for the dot's live viewport position, and
 //             subscribes to `hidden` so it stops drawing the dot once a
 //             section has taken it.
-//   section   reads the anchor every scroll frame and flips `hidden`.
+//   S2        owns the dot element and the render function (setRender).
+//   later     sections register a `next` leg: how far the dot has travelled
+//             into them (0..1) and where it should be. S2's render follows
+//             that leg once its own line is done.
 //
-// Plain module state, no React: both sides read it from rAF/scroll callbacks.
+// The render runs on gsap.ticker only while at least one section that
+// carries the dot is near the viewport (setActive with a key per section),
+// so the dot never freezes because one section's range ended.
+//
+// Plain module state, no React: everything reads it from rAF/scroll callbacks.
+
+import { gsap } from "@/lib/gsap";
 
 export type ThreadAnchor = { x: number; y: number; r: number };
+export type ThreadPoint = { x: number; y: number };
+export type ThreadLeg = {
+  /** 0 = dot still at the previous leg's end, 1 = fully arrived. */
+  progress(): number;
+  /** Where the dot sits in this leg, in viewport px. */
+  point(): ThreadPoint | null;
+};
 
 let getAnchor: (() => ThreadAnchor | null) | null = null;
 let hidden = false;
 const listeners = new Set<() => void>();
+
+let render: (() => void) | null = null;
+let next: ThreadLeg | null = null;
+const active = new Set<string>();
+let ticking = false;
+
+const tick = () => render?.();
+
+function syncTicker() {
+  const want = active.size > 0 && !!render;
+  if (want && !ticking) gsap.ticker.add(tick);
+  if (!want && ticking) {
+    gsap.ticker.remove(tick);
+    render?.(); // settle one last frame
+  }
+  ticking = want;
+}
 
 export const thread = {
   setAnchor(fn: (() => ThreadAnchor | null) | null) {
@@ -27,9 +59,9 @@ export const thread = {
   get hidden() {
     return hidden;
   },
-  setHidden(next: boolean) {
-    if (next === hidden) return;
-    hidden = next;
+  setHidden(nextHidden: boolean) {
+    if (nextHidden === hidden) return;
+    hidden = nextHidden;
     listeners.forEach((l) => l());
   },
   subscribe(fn: () => void) {
@@ -37,5 +69,21 @@ export const thread = {
     return () => {
       listeners.delete(fn);
     };
+  },
+
+  setRender(fn: (() => void) | null) {
+    render = fn;
+    syncTicker();
+  },
+  setActive(key: string, on: boolean) {
+    if (on) active.add(key);
+    else active.delete(key);
+    syncTicker();
+  },
+  setNext(leg: ThreadLeg | null) {
+    next = leg;
+  },
+  get next() {
+    return next;
   },
 };

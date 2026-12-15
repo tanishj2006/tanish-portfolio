@@ -709,6 +709,147 @@ html[data-theme="day"] .filament {
   color: var(--color-signal);
 }
 
+/* ── S3 · Selected work: the holo deck ─────────────────────────────────────
+ * Default (no JS, reduced motion): a readable vertical list.
+ * Phones with motion: a horizontal swipe deck.
+ * Desktop with motion: JS sets data-mode="stack"; every article shares one
+ * grid cell, text overlaps on the left, cards stack on the right. */
+.work-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 5rem;
+  padding-block: 3rem;
+}
+.work-item {
+  display: grid;
+  gap: 2rem;
+}
+@media (width >= 48rem) {
+  .work-item {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+    align-items: center;
+  }
+}
+.work-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.work-card {
+  position: relative;
+  will-change: transform;
+}
+.work-card-tilt {
+  --foil: 0;
+  position: relative;
+  display: block;
+  padding: 0.75rem 0.75rem 1rem;
+  border-radius: 1.25rem;
+  background: var(--color-ink);
+  border: 1px solid var(--color-rule-strong);
+  transform-style: preserve-3d;
+}
+/* The status-light socket the thread dot clicks into. */
+.work-led {
+  position: absolute;
+  top: 1.35rem;
+  right: 1.35rem;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--color-void);
+  border: 1px solid var(--color-rule-strong);
+}
+/* Warm white-gold foil: a narrow sheen band plus a soft glare at the cursor.
+ * Opacity and both background positions are set inline by the tilt handler:
+ * var() inside these gradient/position lists broke the CSS build. */
+.work-foil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  mix-blend-mode: soft-light;
+  background-image:
+    radial-gradient(circle, rgb(255 240 214 / 0.4), transparent 45%),
+    linear-gradient(
+      115deg,
+      transparent 36%,
+      rgb(255 222 165 / 0.45) 47%,
+      rgb(255 247 230 / 0.65) 50%,
+      rgb(255 205 130 / 0.4) 53%,
+      transparent 63%
+    );
+  background-repeat: no-repeat;
+  background-size:
+    200% 200%,
+    260% 260%;
+  background-position:
+    50% 50%,
+    50% 50%;
+}
+
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  .work-deck {
+    flex-direction: row;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-block: 2rem;
+  }
+  .work-item {
+    flex: 0 0 86%;
+    scroll-snap-align: center;
+  }
+  .work-card-slot {
+    order: -1;
+  }
+}
+
+.work-deck[data-mode="stack"] {
+  display: grid;
+  align-content: center;
+  gap: 0;
+  padding-block: 2rem;
+}
+.work-deck[data-mode="stack"] .work-item {
+  grid-area: 1 / 1;
+  pointer-events: none;
+}
+.work-deck[data-mode="stack"] .work-text {
+  opacity: 0;
+  transform: translateY(14px);
+  visibility: hidden;
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s var(--ease-editorial),
+    visibility 0s linear 0.45s;
+}
+.work-deck[data-mode="stack"] .work-item[data-active] .work-text {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+.work-deck[data-mode="stack"] .work-item[data-active] .work-card {
+  pointer-events: auto;
+}
+
+/* Card -> case study. Above the thread dot (40) and the nav. */
+.page-curtain {
+  position: fixed;
+  z-index: 70;
+  overflow: hidden;
+  background: var(--color-ink);
+}
+
 /* ───────────────────────────────────────────────────────────────────────────
  * UTILITIES
  * @utility registers these with Tailwind, so they compose with variants
