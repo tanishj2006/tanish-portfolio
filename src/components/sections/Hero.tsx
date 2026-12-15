@@ -95,7 +95,7 @@ export default function Hero() {
             <GlitchWord word={NAME[0]} />
           </span>
         </span>
-        <span className="line-clip" aria-hidden="true">
+        <span className="hero-name-2 line-clip" aria-hidden="true">
           <span data-hero-line className="block whitespace-nowrap pl-[0.9em] lg:pl-[1.55em]" style={{ transform: "translateY(115%)" }}>
             <GlitchWord word={NAME[1]} />
           </span>
@@ -156,8 +156,9 @@ export default function Hero() {
       </div>
 
       {/* ── Middle: the portrait ─────────────────────────────────────────
-          Stacked layouts (below lg) reorder in CSS: name, then the portrait
-          over it like a poster, then the copy. Desktop is untouched. */}
+          Stacked layouts (below lg) rearrange in CSS: TANISH on top, then the
+          portrait with JAIN beside its head (no overlap), then the copy.
+          Desktop is untouched. */}
       <div data-hero-portrait className="hero-portrait">
         <DotPortrait src="/me/portrait.png" className="absolute inset-0" />
       </div>

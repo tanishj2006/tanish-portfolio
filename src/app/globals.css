@@ -464,31 +464,38 @@ html[data-intro="lifting"] .sig-path {
   translate: calc((0.5 - var(--head)) * var(--pw)) 0;
   pointer-events: none;
 }
-/* Phones and narrow tablets: the portrait comes first, laid over the giant
-   name like a poster, and the copy follows. The headline still peeks at the
-   bottom of the first screen. */
+/* Phones and narrow tablets: TANISH across the top, then the portrait with
+   JAIN set beside its head, then the copy. Nothing overlaps: JAIN starts past
+   the right edge of the head and ends above the shoulders. */
 @media (width < 64rem) {
   #hero {
     display: flex;
     flex-direction: column;
+    --ph: min(56svh, 30rem);
+    --pw: calc(var(--ph) * 0.598);
+    --g: var(--gutter-sm);
   }
   .hero-portrait {
-    --ph: min(56svh, 30rem);
-    /* Same size as .hero-name, so the offsets below track the letters. */
-    --F: clamp(4.25rem, min(21vw, 30vh), 17rem);
-    --g: var(--gutter-sm);
+    --ph: min(56svh, 30rem); /* must match #hero above */
     order: 1;
-    /* Pulled up so the head overlaps the bottom of "TAN", and placed left
-       so the head only clips the start of "J" and "AIN" stays readable. */
-    margin: calc(-1.5 * var(--F)) 0 0;
-    translate: calc(var(--g) + 0.5 * var(--F) - var(--head) * var(--pw)) 0;
+    margin: 1rem 0 0 var(--g);
+    translate: none;
+  }
+  .hero-name-2 {
+    position: absolute;
+    /* Just below TANISH, level with the head (the portrait starts 1rem down). */
+    top: calc(100% + 1rem + 0.07 * var(--ph));
+    left: calc(var(--g) + 0.68 * var(--pw));
+  }
+  .hero-name-2 > span {
+    padding-left: 0;
   }
   .hero-copy {
     order: 2;
   }
 }
 @media (48rem <= width < 64rem) {
-  .hero-portrait {
+  #hero {
     --g: var(--gutter-md);
   }
 }
@@ -1522,4 +1529,5 @@ html[data-theme="day"] .id-led[data-lit] {
     touch-action: pan-y;
   }
 }
+
 
