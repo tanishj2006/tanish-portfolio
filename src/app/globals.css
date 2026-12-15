@@ -494,9 +494,18 @@ html[data-intro="lifting"] .sig-path {
     order: 2;
   }
 }
+/* Tablets held upright: a bigger portrait and a smaller name, so JAIN still
+   fits beside the head (not over the shoulders) and the pair fills the width. */
 @media (48rem <= width < 64rem) {
   #hero {
     --g: var(--gutter-md);
+    --ph: min(60svh, 40rem);
+  }
+  .hero-portrait {
+    --ph: min(60svh, 40rem); /* must match #hero above */
+  }
+  .hero-name {
+    font-size: min(16vw, 22vh);
   }
 }
 @media (width >= 64rem) {
@@ -1274,12 +1283,12 @@ html[data-theme="day"] .id-led[data-lit] {
   scrollbar-width: thin;
   scrollbar-color: var(--color-rule-strong) transparent;
 }
-/* Side by side (lg+): a fixed height keeps both columns aligned. Stacked, the
+/* Side by side (xl+): a fixed height keeps both columns aligned. Stacked, the
    panel fits its content and only a long breakdown scrolls. */
 .estimator-lines {
   max-height: 7.75rem;
 }
-@media (width >= 64rem) {
+@media (width >= 80rem) {
   .estimator-result {
     height: 19rem;
   }

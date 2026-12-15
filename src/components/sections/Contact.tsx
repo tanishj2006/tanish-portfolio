@@ -221,11 +221,11 @@ export default function Contact() {
       </div>
 
       {/* ── Estimator + form ───────────────────────────────────────── */}
-      <div className="gutter grid gap-14 rule-t pt-14 pb-20 md:pt-20 md:pb-28 lg:grid-cols-12 lg:items-start lg:gap-12">
-        <div className="lg:col-span-7">
+      <div className="gutter grid gap-14 rule-t pt-14 pb-20 md:pt-20 md:pb-28 xl:grid-cols-12 xl:items-start xl:gap-12">
+        <div className="xl:col-span-7">
           <Estimator />
         </div>
-        <div id="inquiry" className="flex flex-col gap-6 lg:col-span-5">
+        <div id="inquiry" className="flex flex-col gap-6 xl:col-span-5">
           <span className="eyebrow text-signal">SEND A MESSAGE</span>
           <InquiryForm />
         </div>

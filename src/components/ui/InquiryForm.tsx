@@ -262,7 +262,7 @@ export default function InquiryForm() {
           onChange={(e) => set("message")(e.target.value)}
           aria-invalid={errors.message ? true : undefined}
           aria-describedby={errors.message ? `${uid}-message-err` : undefined}
-          className="h-36 w-full resize-none rounded-none border-0 border-b border-rule bg-transparent py-2.5 font-sans text-lead lg:h-auto text-chalk transition-colors duration-[--duration-swift] ease-swift outline-none focus:border-chalk"
+          className="h-36 w-full resize-none rounded-none border-0 border-b border-rule bg-transparent py-2.5 font-sans text-lead xl:h-auto text-chalk transition-colors duration-[--duration-swift] ease-swift outline-none focus:border-chalk"
         />
       </FieldShell>
 
