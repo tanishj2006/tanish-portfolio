@@ -1,20 +1,18 @@
 "use client";
 // src/hooks/useActiveSection.ts
 //
-// Which act the reader is currently in, for the masthead index.
+// Which section the reader is in, for the nav highlight.
 //
-// IntersectionObserver rather than ScrollTrigger, deliberately: it needs no
-// GSAP, behaves identically whether or not motion is reduced, cannot be
-// perturbed by the pin Act II owns, and has nothing to leak beyond a single
-// disconnect().
+// Rule: the last tracked section whose top has passed a reading line one
+// third of the way down the viewport. It is monotonic, so it stays right at
+// the very bottom of the page, and it is recomputed from live geometry.
 //
-// The rule is "the last section whose top has passed under the masthead",
-// which is monotonic — it stays correct at the very bottom of the page, where
-// a naive "is this section in view" test clears itself once the final section
-// scrolls past. rootMargin pulls the observer root down by the masthead height
-// so every boundary crossing fires a callback; the active id is then recomputed
-// from live geometry rather than from the entries, which is what keeps the two
-// in agreement.
+// Recomputed on scroll (one rAF per frame), not by IntersectionObserver.
+// An observer only fires when a section enters or leaves the viewport, not
+// when its top crosses a line inside it, and untracked sections (How I work,
+// Currently) sit between tracked ones, so the highlight lagged a section
+// behind: Contact showed ABOUT, Work showed nothing. Four rect reads per
+// frame cost nothing next to the canvases.
 
 import { useEffect, useState } from "react";
 
@@ -25,42 +23,33 @@ export function useActiveSection(ids: string[]): string | null {
     const sections = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
-
     if (!sections.length) return;
 
-    const navHeight = () => {
-      const raw = getComputedStyle(document.documentElement).getPropertyValue(
-        "--nav-h",
-      );
-      const n = parseFloat(raw);
-      if (Number.isNaN(n)) return 56;
-      return raw.includes("rem") ? n * 16 : n;
-    };
-
+    let raf = 0;
     const recompute = () => {
-      const line = navHeight() + 1;
+      raf = 0;
+      const line = window.innerHeight / 3;
       let current: string | null = null;
       for (const el of sections) {
         if (el.getBoundingClientRect().top <= line) current = el.id;
       }
-      setActive(current);
+      // At the very bottom the last section may never reach the line.
+      const atEnd =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      if (atEnd) current = sections[sections.length - 1].id;
+      setActive((prev) => (prev === current ? prev : current));
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(recompute);
     };
 
-    const observer = new IntersectionObserver(recompute, {
-      rootMargin: `-${Math.round(navHeight())}px 0px 0px 0px`,
-      threshold: 0,
-    });
-    sections.forEach((el) => observer.observe(el));
-
-    // The observer fires on boundary crossings; a resize moves the boundaries
-    // without crossing one, and the first paint needs a value before any
-    // crossing has happened.
     recompute();
-    window.addEventListener("resize", recompute, { passive: true });
-
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
     return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", recompute);
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, [ids]);
 
