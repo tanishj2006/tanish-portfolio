@@ -382,7 +382,7 @@ export default function Lab() {
               <h3 className="font-display text-title font-semibold">
                 {lab.archive.title}
                 {/* Where the thread dot comes to rest: the full stop. */}
-                <span data-lab-end aria-hidden="true" className="ml-[0.06em] inline-block size-[0.2em]" />
+                <span data-lab-end aria-hidden="true" className="ml-[0.14em] inline-block size-[10px]" />
               </h3>
               <p className="text-body text-slate">
                 {ARCHIVE_COUNT} {lab.archive.line}
