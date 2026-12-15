@@ -119,6 +119,21 @@ export default function Works() {
       }
       tl.to({}, { duration: TAIL });
 
+      // Keyboard: tabbing to a link on a project that is not on screen yet
+      // scrolls the pinned timeline to it, so focus never lands on something
+      // hidden. Keyboard focus only; a mouse click must not jump the page.
+      const host = root.current;
+      const onFocusIn = (e: FocusEvent) => {
+        const t = e.target as HTMLElement;
+        const st = tl.scrollTrigger;
+        if (!st || !t.matches(":focus-visible")) return;
+        const i = items.findIndex((el) => el.contains(t));
+        if (i < 0) return;
+        const at = (LEAD + i) / tl.duration();
+        window.scrollTo(0, st.start + (st.end - st.start) * at);
+      };
+      host?.addEventListener("focusin", onFocusIn);
+
       // ── Thread leg: from the S2 line to the front card's status light ──
       // Where card i's light sits when that card is at the front, from
       // layout boxes (offsets ignore transforms, so tilt and the deal never
@@ -231,6 +246,7 @@ export default function Works() {
       });
 
       return () => {
+        host?.removeEventListener("focusin", onFocusIn);
         thread.setLeg("s3", null);
         thread.setActive("s3", false);
         light(-1);

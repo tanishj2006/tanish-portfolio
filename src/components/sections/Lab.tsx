@@ -220,6 +220,21 @@ export default function Lab() {
       tl.to({}, { duration: LEAD })
         .to(state, { p: n - 1, duration: n - 1, ease: "none" })
         .to({}, { duration: TAIL });
+
+      // Keyboard: tabbing to a link on a specimen that is not on screen yet
+      // scrolls the pinned timeline to it, so focus never lands on something
+      // hidden. Keyboard focus only; a mouse click must not jump the page.
+      const host = root.current;
+      const onFocusIn = (e: FocusEvent) => {
+        const t = e.target as HTMLElement;
+        const st = tl.scrollTrigger;
+        if (!st || !t.matches(":focus-visible")) return;
+        const i = levels.findIndex((el) => el.contains(t));
+        if (i < 0) return;
+        const at = (LEAD + i) / tl.duration();
+        window.scrollTo(0, st.start + (st.end - st.start) * at);
+      };
+      host?.addEventListener("focusin", onFocusIn);
       render();
 
       // ── Living specimen: only the home level animates ──────────────────
@@ -310,6 +325,7 @@ export default function Lab() {
       });
 
       return () => {
+        host?.removeEventListener("focusin", onFocusIn);
         cancelAnimationFrame(raf);
         visible = false;
         ro.disconnect();
