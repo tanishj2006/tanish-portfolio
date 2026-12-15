@@ -127,6 +127,7 @@ export default function Lab() {
       render();
 
       // ── Thread leg: the dot is the vanishing point ─────────────────────
+      const end = root.current?.querySelector<HTMLElement>("[data-lab-end]") ?? null;
       const arrive = ScrollTrigger.create({
         trigger: stage.current,
         start: "top bottom",
@@ -138,7 +139,17 @@ export default function Lab() {
         progress: () => arrive.progress,
         point: () => {
           const r = box.current?.getBoundingClientRect();
-          return r ? { x: r.left + P.x * r.width, y: r.top + P.y * r.height } : null;
+          if (!r) return null;
+          const vp = { x: r.left + P.x * r.width, y: r.top + P.y * r.height };
+          // The last level has no window, so in the second half of the final
+          // zoom the dot leaves the vanishing point and settles as the full
+          // stop after "Everything else". Live rect, so it rides the zoom.
+          const t = smooth((state.p - (n - 2) - 0.45) / 0.5);
+          if (t <= 0 || !end) return vp;
+          const e = end.getBoundingClientRect();
+          const ex = e.left + e.width / 2;
+          const ey = e.top + e.height / 2;
+          return { x: vp.x + (ex - vp.x) * t, y: vp.y + (ey - vp.y) * t };
         },
       });
       ScrollTrigger.create({
@@ -225,7 +236,11 @@ export default function Lab() {
                   <span className="numeric text-label text-ash tracking-eyebrow">
                     {String(count).padStart(2, "0")} / {String(count).padStart(2, "0")}
                   </span>
-                  <h3 className="font-display text-title font-semibold md:text-headline">{lab.archive.title}</h3>
+                  <h3 className="font-display text-title font-semibold md:text-headline">
+                    {lab.archive.title}
+                    {/* Where the thread dot comes to rest: the full stop. */}
+                    <span data-lab-end aria-hidden="true" className="ml-[0.06em] inline-block size-[0.2em]" />
+                  </h3>
                   <p className="text-body text-slate md:text-lead">
                     {ARCHIVE_COUNT} {lab.archive.line}
                   </p>
