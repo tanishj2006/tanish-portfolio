@@ -27,10 +27,12 @@ export const INTRO_KEY = "tj-intro-seen";
  * Runs inline in <head> before first paint. Kept tiny and dependency-free;
  * wrapped in try/catch because localStorage throws in some privacy modes.
  *
- * PAUSED: the first-visit intro used to set <html data-intro="play"> here.
- * It is being redesigned (see docs/redesign-v3.md, S9) and is off until then.
+ * Also arms the S9 "Lights on" intro (IntroLights.tsx): home page only, at
+ * most once every 30 days, never under reduced motion. A 5s fail-safe clears
+ * it if the page never hydrates, so the hero can't stay hidden.
  */
-export const themeScript = `(function(){var d=document.documentElement;try{var s=localStorage.getItem("${THEME_KEY}"),t=s==="day"||s==="night"?s:(window.matchMedia("(prefers-color-scheme: light)").matches?"day":"night");d.dataset.theme=t;}catch(e){}})();`;
+export const INTRO_DAYS = 30;
+export const themeScript = `(function(){var d=document.documentElement;try{var s=localStorage.getItem("${THEME_KEY}"),t=s==="day"||s==="night"?s:(window.matchMedia("(prefers-color-scheme: light)").matches?"day":"night");d.dataset.theme=t;}catch(e){}try{var v=+localStorage.getItem("${INTRO_KEY}")||0;if(location.pathname==="/"&&!location.hash&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches&&Date.now()-v>${INTRO_DAYS}*864e5){d.dataset.intro="play";setTimeout(function(){delete d.dataset.intro},5000);}}catch(e){}})();`;
 
 /** Applies a theme to the document and the browser chrome colour. */
 export function applyTheme(theme: Theme) {

@@ -61,7 +61,7 @@ export default function NavBar({ base = "", current }: { base?: string; current?
   }, [open, stop, start]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-void rule-b">
+    <header className="site-nav fixed inset-x-0 top-0 z-50 bg-void rule-b">
       <nav
         aria-label="Primary"
         className="flex h-[var(--nav-h)] items-center justify-between gutter"

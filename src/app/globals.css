@@ -305,67 +305,6 @@ html[data-cursor="ring"] [contenteditable="true"] {
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
- * SIGNATURE INTRO (first visit only, see SignatureIntro.tsx)
- * Below the cursor (9998) and grain (9999), above everything else.
- * ─────────────────────────────────────────────────────────────────────────── */
-.sig-intro {
-  position: fixed;
-  inset: 0;
-  z-index: 9990;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-void);
-}
-html[data-intro="play"] .sig-intro,
-html[data-intro="lifting"] .sig-intro {
-  display: flex;
-}
-html[data-intro="lifting"] .sig-intro {
-  transform: translateY(-100%);
-  transition: transform 900ms cubic-bezier(0.76, 0, 0.24, 1);
-}
-.sig-svg {
-  width: min(70vw, 34rem);
-  height: auto;
-  overflow: visible;
-}
-.sig-path {
-  fill: none;
-  stroke: var(--color-signal);
-  stroke-width: 4.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  opacity: 0; /* round caps would otherwise show a dot before each stroke */
-}
-html[data-intro="play"] .sig-path,
-html[data-intro="lifting"] .sig-path {
-  animation-name: sig-draw;
-  animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1);
-  animation-fill-mode: both;
-}
-@keyframes sig-draw {
-  0% {
-    opacity: 0;
-    stroke-dashoffset: 1;
-  }
-  1% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    stroke-dashoffset: 0;
-  }
-}
-.sig-skip {
-  position: absolute;
-  right: var(--gutter-md);
-  bottom: 2rem;
-}
-
-/* ───────────────────────────────────────────────────────────────────────────
  * HERO (S1)
  * ─────────────────────────────────────────────────────────────────────────── */
 
@@ -1877,4 +1816,93 @@ html[data-theme="day"] .case-live {
   background: var(--color-signal);
 }
 
+
+
+/* ── S9 "Lights on" intro (IntroLights.tsx) ────────────────────────────────
+ * While <html data-intro> is set the nav and the hero copy wait; the name
+ * waits only during "play" and rises once the dots start landing. */
+html[data-intro] [data-hero-fade] {
+  animation-play-state: paused;
+}
+html[data-intro="play"] [data-hero-line] {
+  animation-play-state: paused;
+}
+.site-nav {
+  transition: opacity 0.6s ease;
+}
+html[data-intro] .site-nav {
+  opacity: 0;
+}
+html[data-intro] .scroll-hint {
+  opacity: 0;
+}
+.intro-seed {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 60;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 9999px;
+  background: var(--color-signal);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-signal) 16%, transparent),
+    0 0 10px 3px color-mix(in srgb, var(--color-signal) 45%, transparent);
+  pointer-events: none;
+  animation:
+    intro-seed-in 0.3s ease-out both,
+    intro-beat 0.35s cubic-bezier(0.3, 0, 0.2, 1) 0.3s both;
+}
+.intro-seed[data-burst] {
+  animation: intro-seed-out 0.18s ease-in both;
+}
+.intro-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--color-signal);
+  opacity: 0;
+  animation: intro-ring 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
+@keyframes intro-seed-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+@keyframes intro-beat {
+  40% {
+    transform: scale(1.6);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes intro-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(7);
+  }
+}
+@keyframes intro-seed-out {
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+
+/* The masked name lines peek a sliver above their clip at rest; hidden
+ * outright until the dots start landing. */
+.hero-name {
+  transition: opacity 0.4s ease;
+}
+html[data-intro="play"] .hero-name {
+  opacity: 0;
+}
 

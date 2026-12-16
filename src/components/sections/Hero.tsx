@@ -18,6 +18,7 @@ import { useGSAPContext } from "@/hooks/useGSAPContext";
 import { gsap } from "@/lib/gsap";
 import { hero } from "@/lib/content";
 import DotPortrait from "@/components/ui/DotPortrait";
+import IntroLights from "@/components/ui/IntroLights";
 
 const NAME = ["TANISH", "JAIN"] as const;
 
@@ -141,11 +142,12 @@ export default function Hero() {
       <div data-hero-portrait className="hero-portrait">
         <DotPortrait src="/me/portrait.png" className="absolute inset-0" />
       </div>
+      <IntroLights />
 
       {/* ── Scroll hint ──────────────────────────────────────────────── */}
       <span
         aria-hidden="true"
-        className="eyebrow absolute right-[var(--gutter-lg)] bottom-8 z-10 hidden lg:block"
+        className="scroll-hint eyebrow absolute right-[var(--gutter-lg)] bottom-8 z-10 hidden transition-opacity duration-500 lg:block"
       >
         Scroll ↓
       </span>

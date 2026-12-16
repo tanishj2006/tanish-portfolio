@@ -116,3 +116,7 @@ Each section: plan → approval → build → review → commit.
 - S8 A+B: ⌘K/Ctrl+K or "/" command palette (jump to sections, projects, copy email, WhatsApp, theme, copy link, socials; works on every route), custom right-click menu on fine pointers (native menu kept on links, images, fields, selected text), toast for copy confirmations, footer hint "Press ⌘K to jump anywhere". Cross-page section jumps land correctly (SmoothScroll resizes Lenis after the pin refresh before scrolling to the hash).
 - Copy fixes: Jay Laxmi catalogue kept up to date by owner and Tanish together; JurisBridge has one persona (Tenant / Renter).
 - Address bar stays clean on the home page: in-page jumps no longer push #section; deep links (/#contact) still land, then the hash is removed with replaceState.
+
+### S9 "Lights on" intro (2026-12-16)
+- Signature intro dropped (SignatureIntro.tsx, signature.ts and .sig-* CSS removed).
+- First visit to "/" (no hash), every 30 days, never under reduced motion: theme script sets <html data-intro="play"> (5s fail-safe). IntroLights shows one amber seed dot at screen centre, one beat + ring, then bursts; DotPortrait (held invisible until then) flies every dot from the seed along a curve to its home, face first, silhouette fading in last. Name rises ~250ms after the burst (data-intro="name"), nav + copy ~450ms after. Click/tap/key/wheel skips. Scroll locked via Lenis while playing. Copy stays at opacity .01 under the intro so LCP is unaffected.

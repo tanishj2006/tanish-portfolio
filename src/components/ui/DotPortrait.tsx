@@ -9,6 +9,8 @@
 //   Click  (or tap, or Enter on the button) every dot bursts outward, swirls,
 //          and flies back to rebuild the same portrait (~1.15s).
 //   Intro  the dots switch on like city lights, sweeping up from the bottom.
+//          On a first visit (S9, IntroLights) they instead fly out of one
+//          amber seed dot and assemble the portrait, face first.
 //   Thread one chest dot is the start of the amber thread (src/lib/thread.ts).
 //          Its live position is published; once S2 takes it, it is not drawn.
 //
@@ -22,10 +24,13 @@
 
 import { useEffect, useRef } from "react";
 import { thread } from "@/lib/thread";
+import { intro as lightsOn } from "@/lib/intro";
 
 const INTRO_FIRST_MS = 1400;
 const INTRO_REPEAT_MS = 600;
 const BURST_MS = 1150;
+const ASSEMBLE_MS = 1050;
+const ASSEMBLE_STAGGER = 0.42;
 const STAGGER = 0.25;
 const TAU = Math.PI * 2;
 
@@ -77,6 +82,7 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
     let oy = new Float32Array(0);
     let vx = new Float32Array(0);
     let vy = new Float32Array(0);
+    let grow = new Float32Array(0); // 0–1 size while assembling
 
     let color = "#ffb547";
     let bg = "#0b0a0f";
@@ -87,6 +93,9 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
     let backing = 1;
     let intro: { start: number; dur: number } | null = null;
     let waiting = true;
+    // S9: held invisible until the seed dot bursts, then flown into place.
+    let held = false;
+    let assemble: { start: number } | null = null;
 
     const pointer = { x: -1e4, y: -1e4, inside: false };
     let hover = 0;
@@ -157,6 +166,7 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
       hx = f(); hy = f(); nv = f(); dv = f(); rr = f(); lightDelay = f();
       px = f(); py = f(); cx = f(); cy = f(); bDelay = f();
       ox = f(); oy = f(); vx = f(); vy = f();
+      grow = f().fill(1);
       for (let i = 0; i < N; i++) {
         hx[i] = pts[4 * i];
         hy[i] = pts[4 * i + 1];
@@ -188,7 +198,7 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
     const draw = (lightsT = 1) => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W + 2 * BX, H + 2 * BY);
-      if (waiting) return;
+      if (waiting || held) return;
       ctx.translate(BX, BY);
 
       // 1. silhouette, with a soft hole where the cursor scatters dots
@@ -217,6 +227,7 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
         if (i === skip) continue;
         let r = rr[i];
         if (lightsT < 1) r *= easeOut(clamp01((lightsT - lightDelay[i]) / 0.35));
+        if (grow[i] < 1) r *= 0.45 + 0.55 * grow[i];
         if (r < 0.35) continue;
         const x = px[i] + ox[i];
         const y = py[i] + oy[i];
@@ -235,6 +246,22 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
       if (intro) {
         lightsT = clamp01((now - intro.start) / intro.dur);
         if (lightsT >= 1) intro = null;
+        busy = true;
+      }
+
+      // Assemble (S9): seed point → curved control point → home.
+      if (assemble) {
+        const T = clamp01((now - assemble.start) / ASSEMBLE_MS);
+        const span = 1 - ASSEMBLE_STAGGER;
+        for (let i = 0; i < N; i++) {
+          const lt = easeInOut(clamp01((T - bDelay[i]) / span));
+          const a = 1 - lt;
+          px[i] = a * a * cx[i] + 2 * a * lt * ox0[i] + lt * lt * hx[i];
+          py[i] = a * a * cy[i] + 2 * a * lt * oy0[i] + lt * lt * hy[i];
+          grow[i] = lt;
+        }
+        backing = easeInOut(clamp01((T - 0.55) / 0.45));
+        if (T >= 1) finishAssemble();
         busy = true;
       }
 
@@ -292,12 +319,62 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
       if (busy) wake();
     };
 
+    // Seed (cx, cy) and curve control (ox0, oy0) per dot for the assembly.
+    let ox0 = new Float32Array(0);
+    let oy0 = new Float32Array(0);
+    function finishAssemble() {
+      assemble = null;
+      held = false;
+      backing = 1;
+      grow.fill(1);
+      px.set(hx);
+      py.set(hy);
+    }
+    const onIntroBurst = (e: Event) => {
+      if (waiting || reduce) return;
+      const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
+      const r = wrap.getBoundingClientRect();
+      const sx = x - r.left;
+      const sy = y - r.top;
+      ox0 = new Float32Array(N);
+      oy0 = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        cx[i] = sx;
+        cy[i] = sy;
+        // Control point: out past the midpoint and swung sideways, so each
+        // dot arcs in rather than sliding along a straight line.
+        const mx = (sx + hx[i]) / 2;
+        const my = (sy + hy[i]) / 2;
+        const dx = hx[i] - sx;
+        const dy = hy[i] - sy;
+        const swing = (Math.random() - 0.5) * 1.1;
+        ox0[i] = mx - dy * swing + (Math.random() - 0.5) * W * 0.25;
+        oy0[i] = my + dx * swing - H * (0.05 + Math.random() * 0.15);
+        // Face first: top of the figure lands before the shoulders.
+        bDelay[i] = (hy[i] / H) * 0.3 + Math.random() * 0.12;
+        px[i] = sx;
+        py[i] = sy;
+        grow[i] = 0;
+      }
+      backing = 0;
+      held = false;
+      assemble = { start: performance.now() };
+      wake();
+    };
+    const onIntroSkip = () => {
+      if (waiting) return;
+      finishAssemble();
+      draw();
+    };
+    window.addEventListener("tj:intro-burst", onIntroBurst);
+    window.addEventListener("tj:intro-skip", onIntroSkip);
+
     function wake() {
       if (!raf && onScreen && !disposed) raf = requestAnimationFrame(frame);
     }
 
     burstRef.current = () => {
-      if (waiting || burst || intro || reduce) return;
+      if (waiting || burst || intro || assemble || held || reduce) return;
       const ccx = W / 2;
       const ccy = H * 0.45;
       for (let i = 0; i < N; i++) {
@@ -356,6 +433,13 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
         draw();
         return;
       }
+      if (lightsOn.playing()) {
+        // First visit: stay dark until IntroLights bursts the seed dot.
+        held = true;
+        draw();
+        lightsOn.markReady();
+        return;
+      }
       let seen = false;
       try {
         seen = sessionStorage.getItem("tj-lights") === "1";
@@ -377,6 +461,7 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
       if (!pixels) return;
       build();
       intro = null;
+      if (assemble) finishAssemble();
       draw();
     });
     ro.observe(wrap);
@@ -421,6 +506,8 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       burstRef.current = () => undefined;
+      window.removeEventListener("tj:intro-burst", onIntroBurst);
+      window.removeEventListener("tj:intro-skip", onIntroSkip);
       thread.setAnchor(null);
       unsubThread();
     };
