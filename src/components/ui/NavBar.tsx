@@ -18,6 +18,9 @@ import { useActiveSection } from "@/hooks/useActiveSection";
 import LocalTime from "@/components/ui/LocalTime";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import SoundToggle from "@/components/ui/SoundToggle";
+import { Search } from "lucide-react";
+import { openPalette } from "@/lib/ui";
+import { useIsMac } from "@/hooks/useIsMac";
 
 const INDEX = [
   { n: "01", label: "WORK", href: "#work" },
@@ -37,6 +40,7 @@ export default function NavBar({ base = "", current }: { base?: string; current?
   const { stop, start } = useSmoothScroll();
   const panelId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const mac = useIsMac();
   const tracked = useActiveSection(SECTION_IDS);
   const active = current ?? tracked;
 
@@ -97,6 +101,19 @@ export default function NavBar({ base = "", current }: { base?: string; current?
         </ul>
 
         <div className="flex items-center gap-5">
+          {/* Opens the ⌘K menu, and shows that it exists. Tablet and up;
+              phones have MENU. */}
+          <button
+            type="button"
+            onClick={openPalette}
+            aria-label="Search the site"
+            aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}
+            className="nav-search group hidden md:inline-flex"
+          >
+            <Search className="size-3.5" strokeWidth={2} aria-hidden="true" />
+            <span className="hidden xl:inline">Search</span>
+            <kbd className="palette-kbd">{mac ? "⌘K" : "Ctrl K"}</kbd>
+          </button>
           <span className="hidden lg:inline">
             <LocalTime timeZone="Asia/Kolkata" label="IST" />
           </span>
