@@ -84,7 +84,10 @@ export default function Hero() {
 
       {/* ── Front: copy ──────────────────────────────────────────────── */}
       <div className="hero-copy pointer-events-none relative z-10 gutter pt-8 lg:flex lg:min-h-[calc(100dvh-var(--nav-h))] lg:flex-col lg:justify-end lg:pt-0 lg:pb-[max(3rem,9vh)]">
-        <div className="pointer-events-auto flex max-w-[34rem] flex-col gap-6 lg:max-w-[25rem] xl:max-w-[33rem]">
+        {/* Desktop: the copy overlaps the giant "J", so the text lets the
+            pointer through (the letter's hover glitch works everywhere) and
+            only the links take it. */}
+        <div className="pointer-events-auto flex max-w-[34rem] flex-col gap-6 lg:pointer-events-none lg:max-w-[25rem] xl:max-w-[33rem] lg:[&_a]:pointer-events-auto">
           <p data-hero-fade className="eyebrow">
             {hero.eyebrow}
           </p>

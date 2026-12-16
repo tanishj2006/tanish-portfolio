@@ -129,3 +129,4 @@ Each section: plan → approval → build → review → commit.
 - Ambient: generative lo-fi pad (Fmaj7 Em7 Dm7 Cmaj7, 4.8s per chord, low-passed detuned saws, soft sine root, vinyl crackle), very quiet, plays while sound is on.
 - Ambient loop removed (too loud, distorted on Tanish's listen). Master volume 0.9 → 0.55. Turning sound off now suspends the audio context.
 - Nav search pill ([Search ⌘K], icon + shortcut only below xl, hidden on phones) opens the command palette, so visitors discover it from the top of the page.
+- Hero: on desktop the copy column lets the pointer through (links still clickable), so the giant J's hover glitch works under the headline.
