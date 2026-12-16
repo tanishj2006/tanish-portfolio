@@ -32,6 +32,7 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { works, WORK_COUNT, workSummary } from "@/lib/works";
 import { ARCHIVE_COUNT } from "@/lib/archive";
 import { thread } from "@/lib/thread";
+import { sound } from "@/lib/sound";
 import { openCurtain } from "@/components/layout/PageCurtain";
 
 const STACK_Y = 16; // px each card behind sits higher
@@ -77,6 +78,8 @@ export default function Works({ archiveCount }: { archiveCount?: number }) {
       let activeIdx = -1;
       const setActive = (i: number) => {
         if (i === activeIdx) return;
+        // A card dealt off the deck (not the first placement on load).
+        if (activeIdx >= 0) sound.whoosh();
         activeIdx = i;
         items.forEach((el, j) => el.toggleAttribute("data-active", j === i));
       };

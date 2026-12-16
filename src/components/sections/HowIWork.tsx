@@ -26,6 +26,7 @@ import { useGSAPContext } from "@/hooks/useGSAPContext";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { howIWork, tokenize } from "@/lib/content";
 import { thread } from "@/lib/thread";
+import { sound } from "@/lib/sound";
 import { createSkyline, type Skyline } from "@/lib/skyline";
 
 const WORD_DIM = 0.16;
@@ -177,6 +178,7 @@ export default function HowIWork() {
       // Seeded from the current scroll so a reload mid-page does not ring.
       let lastFall = fall.progress;
       let docked = false;
+      let wasDocked = false; // for the dock "ping"
       let landed = false;
       const onRow = rows.map(() => false);
 
@@ -273,6 +275,8 @@ export default function HowIWork() {
         // so a dot frozen at the edge never lingers after the ticker stops.
         const off = y < -24 || y > window.innerHeight + 24;
         el.style.opacity = off || docked ? "0" : "1";
+        if (docked && !wasDocked) sound.ping();
+        wasDocked = docked;
         docked = false;
         el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${size})`;
       };

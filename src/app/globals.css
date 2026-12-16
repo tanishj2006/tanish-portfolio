@@ -1947,3 +1947,67 @@ html[data-intro] .hero-name {
 
 
 
+
+/* ── Sound switch (SoundToggle.tsx) ────────────────────────────────────── */
+.sound-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2rem;
+  padding: 0 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-rule-strong);
+  background: var(--color-ink);
+  color: var(--color-ash);
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+button:hover > .sound-pill {
+  border-color: var(--color-signal);
+}
+.sound-pill[data-on] {
+  color: var(--color-signal);
+}
+.sound-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 0;
+  height: 10px;
+  overflow: hidden;
+  transition: width 0.25s ease;
+}
+.sound-pill[data-on] .sound-bars {
+  width: 10px;
+}
+.sound-bars i {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: sound-bar 0.9s ease-in-out infinite;
+}
+.sound-bars i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.sound-bars i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+@keyframes sound-bar {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-bars i {
+    animation: none;
+    transform: scaleY(0.6);
+  }
+}
+

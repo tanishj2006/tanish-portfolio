@@ -21,6 +21,7 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { about } from "@/lib/content";
 import { ledger } from "@/lib/ledger";
 import { thread } from "@/lib/thread";
+import { sound } from "@/lib/sound";
 
 const SEGMENTS = 12;
 const HOLE_Y = 18; // px from the card's top edge to the lanyard hole
@@ -243,13 +244,18 @@ export default function About() {
         drag.on = false;
         cd.removeAttribute("data-dragging");
         if (cd.hasPointerCapture(e.pointerId)) cd.releasePointerCapture(e.pointerId);
-        if (!drag.moved && performance.now() - drag.t < 400) setFlipped((f) => !f);
+        if (!drag.moved && performance.now() - drag.t < 400) {
+          setFlipped((f) => !f);
+          sound.flap();
+        } else if (drag.moved) sound.clink();
       };
       // The browser took the gesture (a vertical swipe on a phone scrolls the
       // page): let go of the card, but never count it as a tap.
       const onCancel = (e: PointerEvent) => {
-        drag.moved = true;
-        onUp(e);
+        if (!drag.on) return;
+        drag.on = false;
+        cd.removeAttribute("data-dragging");
+        if (cd.hasPointerCapture(e.pointerId)) cd.releasePointerCapture(e.pointerId);
       };
       cd.addEventListener("pointerdown", onDown);
       cd.addEventListener("pointermove", onMove);
@@ -474,7 +480,10 @@ export default function About() {
 
             <button
               type="button"
-              onClick={() => setFlipped((f) => !f)}
+              onClick={() => {
+                setFlipped((f) => !f);
+                sound.flap();
+              }}
               className="id-hint numeric text-label-sm text-ash tracking-eyebrow-wide uppercase transition-colors hover:text-chalk"
             >
               <RotateCcw className="size-3" strokeWidth={1.5} aria-hidden="true" />

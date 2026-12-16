@@ -13,6 +13,7 @@ import PageCurtain from "@/components/layout/PageCurtain";
 import CommandPalette from "@/components/ui/CommandPalette";
 import ContextMenu from "@/components/ui/ContextMenu";
 import Toast from "@/components/ui/Toast";
+import SoundBridge from "@/components/ui/SoundBridge";
 import { THEME_COLOR, themeScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -129,6 +130,7 @@ export default function RootLayout({
           <ContextMenu />
         </SmoothScroll>
         <Toast />
+        <SoundBridge />
         <Grain />
         <CursorRing />
         <PageCurtain />

@@ -7,7 +7,8 @@
 // closes it. Arrow keys move through the items.
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Code2, Command, Copy, Link2, SunMoon, type LucideIcon } from "lucide-react";
+import { ArrowUp, Code2, Command, Copy, Link2, SunMoon, Volume2, type LucideIcon } from "lucide-react";
+import { sound } from "@/lib/sound";
 import { useSmoothScroll } from "@/components/providers/SmoothScroll";
 import { SITE_SOURCE, copyEmail, copyLink, openPalette, switchTheme } from "@/lib/ui";
 import { useIsMac } from "@/hooks/useIsMac";
@@ -65,6 +66,7 @@ export default function ContextMenu() {
     { label: "Copy my email", icon: Copy, run: () => void copyEmail() },
     { label: "Copy link to this page", icon: Link2, run: () => void copyLink() },
     { label: "Switch Day / Night", icon: SunMoon, run: switchTheme },
+    { label: "Sound on / off", icon: Volume2, run: () => sound.toggle() },
     { label: "View this site's code", icon: Code2, run: () => window.open(SITE_SOURCE, "_blank", "noopener") },
     { label: "Back to top", icon: ArrowUp, run: () => scrollTo(0) },
   ];

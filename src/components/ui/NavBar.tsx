@@ -17,6 +17,7 @@ import { useSmoothScroll } from "@/components/providers/SmoothScroll";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import LocalTime from "@/components/ui/LocalTime";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import SoundToggle from "@/components/ui/SoundToggle";
 
 const INDEX = [
   { n: "01", label: "WORK", href: "#work" },
@@ -99,7 +100,10 @@ export default function NavBar({ base = "", current }: { base?: string; current?
           <span className="hidden lg:inline">
             <LocalTime timeZone="Asia/Kolkata" label="IST" />
           </span>
-          <ThemeToggle />
+          <span className="flex items-center gap-2">
+            <SoundToggle />
+            <ThemeToggle />
+          </span>
           {/* Mobile toggle — a word, not a hamburger. Fixed width so the
               MENU/CLOSE swap cannot nudge the bar. */}
           <button

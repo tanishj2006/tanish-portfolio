@@ -25,6 +25,7 @@
 import { useEffect, useRef } from "react";
 import { thread } from "@/lib/thread";
 import { intro as lightsOn } from "@/lib/intro";
+import { sound } from "@/lib/sound";
 
 const INTRO_FIRST_MS = 1400;
 const INTRO_REPEAT_MS = 600;
@@ -359,6 +360,7 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
       backing = 0;
       held = false;
       assemble = { start: performance.now() };
+      sound.shimmer((ASSEMBLE_MS * 0.9) / 1000);
       wake();
     };
     const onIntroSkip = () => {
@@ -390,6 +392,7 @@ export default function DotPortrait({ src, className = "" }: { src: string; clas
         bDelay[i] = Math.random() * STAGGER;
       }
       burst = { start: performance.now() };
+      sound.shimmer((BURST_MS * 0.85) / 1000);
       wake();
     };
 

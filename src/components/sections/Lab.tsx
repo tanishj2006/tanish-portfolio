@@ -25,6 +25,7 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { lab } from "@/lib/content";
 import { ARCHIVE_NAMES } from "@/lib/archive";
 import { thread } from "@/lib/thread";
+import { sound } from "@/lib/sound";
 import { createScene, type Colors, type Geometry, type Pointer, type SceneName } from "@/lib/labScenes";
 import CornerTicks from "@/components/ui/CornerTicks";
 
@@ -174,6 +175,7 @@ export default function Lab({ archive = ARCHIVE_NAMES }: { archive?: string[] })
       // ── Zoom ──────────────────────────────────────────────────────────
       const state = { p: 0 };
       let home = -1;
+      let lastP = -1;
       const magEl = hud.current?.querySelector('[data-hud="mag"]');
       const fieldEl = hud.current?.querySelector('[data-hud="field"]');
       const render = () => {
@@ -197,6 +199,10 @@ export default function Lab({ archive = ARCHIVE_NAMES }: { archive?: string[] })
           if (label) label.style.opacity = String(1 - clamp01(Math.abs(d) * 3.5));
         });
         const hNow = Math.max(0, Math.min(n - 1, Math.round(p)));
+        // Sound: the hum follows the zoom while it moves; a click per specimen.
+        if (sound.enabled && p !== lastP) sound.hum(p);
+        lastP = p;
+        if (hNow !== home && home >= 0) sound.level();
         if (hNow !== home) {
           home = hNow;
           levels.forEach((el, i) => el.toggleAttribute("data-home", i === hNow));

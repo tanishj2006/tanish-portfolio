@@ -20,6 +20,7 @@ import {
   MessageCircle,
   SunMoon,
   User,
+  Volume2,
   type LucideIcon,
 } from "lucide-react";
 import { useSmoothScroll } from "@/components/providers/SmoothScroll";
@@ -27,6 +28,7 @@ import { whatsappHref } from "@/components/layout/SiteFooter";
 import { socials } from "@/lib/content";
 import { works } from "@/lib/works";
 import { copyEmail, copyLink, switchTheme } from "@/lib/ui";
+import { sound } from "@/lib/sound";
 
 type Item = {
   id: string;
@@ -80,6 +82,7 @@ export default function CommandPalette() {
       { id: "copy", group: "Do", label: "Copy my email", icon: Copy, keywords: "mail address", run: () => void copyEmail() },
       { id: "wa", group: "Do", label: "Message on WhatsApp", icon: MessageCircle, keywords: "chat phone", run: ext(whatsappHref()) },
       { id: "theme", group: "Do", label: "Switch Day / Night", icon: SunMoon, keywords: "theme dark light mode", run: switchTheme },
+      { id: "sound", group: "Do", label: "Sound on / off", icon: Volume2, keywords: "music audio mute ambient", run: () => sound.toggle() },
       { id: "link", group: "Do", label: "Copy link to this page", icon: Link2, keywords: "share url", run: () => void copyLink() },
       { id: "top", group: "Do", label: "Back to top", icon: ArrowUp, keywords: "scroll start", run: () => scrollTo(0) },
       { id: "gh", group: "Elsewhere", label: "GitHub", hint: "@tanishj2006", icon: ArrowUpRight, keywords: "code", run: ext(social("GITHUB")) },
@@ -101,6 +104,7 @@ export default function CommandPalette() {
       setQ("");
       setSel(0);
       setOpen(true);
+      sound.pop();
     };
     const onKey = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement)?.closest?.("input, textarea, select, [contenteditable='true']");
