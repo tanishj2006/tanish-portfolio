@@ -1,6 +1,6 @@
 // src/lib/sound.ts — the site's sound, all synthesised with Web Audio
 //
-// No audio files: every effect and the ambient loop are generated here, so
+// No audio files: every effect is generated here, so
 // there is nothing to license or download. Off by default; the visitor's
 // choice is remembered. Browsers only allow audio after a click or key, so a
 // remembered "on" waits for the first interaction before anything plays.
@@ -9,9 +9,7 @@
 //   sound.tock() switch() shimmer() whoosh() hum(p) level()
 //         flap() clink() ping() pop() chime()             the effects
 //
-// The ambient loop is a slow lo-fi pad (Fmaj7 · Em7 · Dm7 · Cmaj7) with a
-// warm low-pass, a soft root, and a little vinyl crackle, kept very quiet. It
-// pauses while the tab is hidden.
+// (An ambient lo-fi loop was tried and removed: it was too loud and muddy.)
 
 const KEY = "tj-sound";
 
@@ -21,7 +19,6 @@ let enabled = false;
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let fx: GainNode | null = null;
-let amb: GainNode | null = null;
 let noise: AudioBuffer | null = null;
 const fns = new Set<Fn>();
 
@@ -33,7 +30,7 @@ function ensure(): AudioContext | null {
     if (!AC) return null;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = 0.9;
+    master.gain.value = 0.55; // a notch quieter after the first listen
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -18;
     comp.ratio.value = 3;
@@ -41,9 +38,6 @@ function ensure(): AudioContext | null {
     fx = ctx.createGain();
     fx.gain.value = 1;
     fx.connect(master);
-    amb = ctx.createGain();
-    amb.gain.value = 0;
-    amb.connect(master);
     // One second of white noise, reused by every noisy effect.
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noise.getChannelData(0);
@@ -100,106 +94,6 @@ function burstNoise(
   s.stop(t + dur + 0.02);
 }
 
-// ── Ambient loop ──────────────────────────────────────────────────────────
-const CHORDS = [
-  [53, 57, 60, 64], // Fmaj7
-  [52, 55, 59, 62], // Em7
-  [50, 53, 57, 60], // Dm7
-  [48, 52, 55, 59], // Cmaj7
-];
-const BAR = 4.8; // seconds per chord
-const midi = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
-
-let ambTimer = 0;
-let ambBar = 0;
-let ambNext = 0;
-let crackle: AudioBufferSourceNode | null = null;
-
-function scheduleBar(c: AudioContext, t: number) {
-  const chord = CHORDS[ambBar % CHORDS.length];
-  ambBar++;
-  const lp = c.createBiquadFilter();
-  lp.type = "lowpass";
-  lp.frequency.setValueAtTime(700, t);
-  lp.frequency.linearRampToValueAtTime(1100, t + BAR * 0.5);
-  lp.frequency.linearRampToValueAtTime(700, t + BAR + 1.5);
-  lp.Q.value = 0.4;
-  const g = c.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.linearRampToValueAtTime(1, t + 1.4);
-  g.gain.setValueAtTime(1, t + BAR - 0.2);
-  g.gain.linearRampToValueAtTime(0.0001, t + BAR + 1.6);
-  lp.connect(g).connect(amb!);
-  for (const n of chord) {
-    for (const det of [-7, 6]) {
-      const o = c.createOscillator();
-      o.type = "sawtooth";
-      o.frequency.value = midi(n);
-      o.detune.value = det;
-      const v = c.createGain();
-      v.gain.value = 0.05;
-      o.connect(v).connect(lp);
-      o.start(t);
-      o.stop(t + BAR + 1.7);
-    }
-  }
-  // A soft root an octave down.
-  const b = c.createOscillator();
-  b.type = "sine";
-  b.frequency.value = midi(chord[0] - 12);
-  const bg = c.createGain();
-  bg.gain.setValueAtTime(0.0001, t);
-  bg.gain.linearRampToValueAtTime(0.22, t + 0.6);
-  bg.gain.linearRampToValueAtTime(0.0001, t + BAR + 0.4);
-  b.connect(bg).connect(amb!);
-  b.start(t);
-  b.stop(t + BAR + 0.5);
-}
-
-function startAmbient() {
-  const c = live();
-  if (!c || ambTimer) return;
-  amb!.gain.cancelScheduledValues(c.currentTime);
-  amb!.gain.setTargetAtTime(0.09, c.currentTime, 1.2);
-  ambNext = c.currentTime + 0.05;
-  const pump = () => {
-    const cc = live();
-    if (!cc) return;
-    while (ambNext < cc.currentTime + BAR * 1.5) {
-      scheduleBar(cc, ambNext);
-      ambNext += BAR;
-    }
-  };
-  pump();
-  ambTimer = window.setInterval(pump, 1000);
-  // Vinyl crackle: sparse, high-passed noise on a loop.
-  if (noise && !crackle) {
-    const s = c.createBufferSource();
-    const buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() < 0.0009 ? (Math.random() * 2 - 1) * 0.9 : 0;
-    s.buffer = buf;
-    s.loop = true;
-    const hp = c.createBiquadFilter();
-    hp.type = "highpass";
-    hp.frequency.value = 2500;
-    const g = c.createGain();
-    g.gain.value = 0.25;
-    s.connect(hp).connect(g).connect(amb!);
-    s.start();
-    crackle = s;
-  }
-}
-
-function stopAmbient() {
-  if (ambTimer) window.clearInterval(ambTimer);
-  ambTimer = 0;
-  if (ctx && amb) amb.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
-  const c = crackle;
-  crackle = null;
-  if (c) window.setTimeout(() => c.stop(), 1500);
-}
-
 // ── Switch ────────────────────────────────────────────────────────────────
 function emit() {
   fns.forEach((f) => f());
@@ -209,7 +103,6 @@ async function wake() {
   const c = ensure();
   if (!c) return;
   if (c.state !== "running") await c.resume().catch(() => undefined);
-  if (enabled) startAmbient();
 }
 
 let armed = false;
@@ -251,8 +144,8 @@ export const sound = {
     if (on) {
       // Called from a click, so the browser lets audio start now.
       void wake().then(() => sound.pop());
-    } else {
-      stopAmbient();
+    } else if (ctx) {
+      void ctx.suspend();
     }
     emit();
   },

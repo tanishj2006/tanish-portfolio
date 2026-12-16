@@ -127,3 +127,4 @@ Each section: plan → approval → build → review → commit.
 - SoundToggle (speaker pill with dancing bars) next to Day/Night; also in ⌘K and the right-click menu. Spotify "now playing" dropped by Tanish.
 - Effects: tock on buttons/links (SoundBridge, capture listener), light-switch on Day/Night, chime on toasts, pop on ⌘K, shimmer + settle on the portrait burst (and the intro assembly), whoosh per S3 card dealt, Lab hum pitched by magnification (fades when scrolling stops) + click per specimen, ID card flap and lanyard clink, ping when the thread dot docks.
 - Ambient: generative lo-fi pad (Fmaj7 Em7 Dm7 Cmaj7, 4.8s per chord, low-passed detuned saws, soft sine root, vinyl crackle), very quiet, plays while sound is on.
+- Ambient loop removed (too loud, distorted on Tanish's listen). Master volume 0.9 → 0.55. Turning sound off now suspends the audio context.
