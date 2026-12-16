@@ -142,6 +142,9 @@ export default function Hero() {
       <div data-hero-portrait className="hero-portrait">
         <DotPortrait src="/me/portrait.png" className="absolute inset-0" />
       </div>
+      {/* S9: blacks out the hero (copy, name) while the intro plays; the
+          portrait and the rising name are lifted above it in CSS. */}
+      <div aria-hidden="true" className="intro-cover" />
       <IntroLights />
 
       {/* ── Scroll hint ──────────────────────────────────────────────── */}
