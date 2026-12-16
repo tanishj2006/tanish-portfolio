@@ -63,6 +63,13 @@ type SmoothScrollApi = {
 const SmoothScrollContext = createContext<SmoothScrollApi | null>(null);
 
 /** Programmatic scroll + instance access from any client component. */
+/** Drop "#section" from the address bar without a new history entry. Keeps
+ *  Next's router state (history.state) intact. */
+function clearHash() {
+  if (!window.location.hash) return;
+  window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+}
+
 export function useSmoothScroll(): SmoothScrollApi {
   const ctx = useContext(SmoothScrollContext);
   if (!ctx) {
@@ -179,6 +186,7 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
           lenis.resize();
           lenis.scrollTo(el, { immediate: true, force: true });
         } else el.scrollIntoView();
+        clearHash();
       });
     });
     return () => cancelAnimationFrame(raf);
@@ -264,8 +272,10 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
       // fallback applies it instead, since window.scrollTo does not.
       scrollTo(node, {
         onComplete: () => {
-          // Keep the URL and the a11y focus target honest.
-          window.history.pushState(null, "", url.hash);
+          // The address bar stays clean ("/", not "/#work"): in-page moves
+          // are not new history entries. Focus still follows for keyboard
+          // and screen reader users. Deep links like /#contact still work.
+          clearHash();
           node.setAttribute("tabindex", "-1");
           node.focus({ preventScroll: true });
         },
@@ -281,9 +291,10 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     if (!window.location.hash) return;
     const node = document.querySelector(window.location.hash);
     if (!(node instanceof HTMLElement)) return;
-    const raf = requestAnimationFrame(() =>
-      scrollTo(node, { immediate: true }),
-    );
+    const raf = requestAnimationFrame(() => {
+      scrollTo(node, { immediate: true });
+      clearHash();
+    });
     return () => cancelAnimationFrame(raf);
     // Intentionally mount-only: a deep link is resolved once.
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -115,3 +115,4 @@ Each section: plan → approval → build → review → commit.
 - DotWordmark skips building at width 0 (threw during page transitions).
 - S8 A+B: ⌘K/Ctrl+K or "/" command palette (jump to sections, projects, copy email, WhatsApp, theme, copy link, socials; works on every route), custom right-click menu on fine pointers (native menu kept on links, images, fields, selected text), toast for copy confirmations, footer hint "Press ⌘K to jump anywhere". Cross-page section jumps land correctly (SmoothScroll resizes Lenis after the pin refresh before scrolling to the hash).
 - Copy fixes: Jay Laxmi catalogue kept up to date by owner and Tanish together; JurisBridge has one persona (Tenant / Renter).
+- Address bar stays clean on the home page: in-page jumps no longer push #section; deep links (/#contact) still land, then the hash is removed with replaceState.
