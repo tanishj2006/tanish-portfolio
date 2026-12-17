@@ -11,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
   }
 
   return {
-    // /api/estimate is a POST endpoint for the estimator; nothing to index.
+    // No API routes today; /api/ stays out of the index if one is added.
     rules: [{ userAgent: "*", allow: "/", disallow: "/api/" }],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
