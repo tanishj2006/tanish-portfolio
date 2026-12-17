@@ -7,7 +7,8 @@
 //
 // Needs GEMINI_API_KEY (server env). Without it this answers 503 and the
 // estimator falls back to its manual checklist. GEMINI_MODEL overrides the
-// model. Abuse limits: 600 characters per idea, 6 requests per 10 minutes per
+// model (default gemini-3.5-flash: the 2.5 models only serve accounts that
+// used them recently, so a new key gets refused). Abuse limits: 600 characters per idea, 6 requests per 10 minutes per
 // IP (best effort: per server instance), 10s timeout.
 
 import { NextResponse } from "next/server";
@@ -57,7 +58,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "length" }, { status: 400 });
   }
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash";
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 10_000);
   try {
@@ -87,7 +88,11 @@ export async function POST(req: Request) {
         }),
       },
     );
-    if (!res.ok) return NextResponse.json({ error: "upstream" }, { status: 502 });
+    if (!res.ok) {
+      // Log Google's reason (never the key) so a failure is visible in Vercel logs.
+      console.error(`[estimate] ${model} -> ${res.status}: ${(await res.text()).slice(0, 400)}`);
+      return NextResponse.json({ error: "upstream", status: res.status }, { status: 502 });
+    }
     const data = (await res.json()) as {
       candidates?: { content?: { parts?: { text?: string }[] } }[];
     };
@@ -99,7 +104,8 @@ export async function POST(req: Request) {
     const addons = [...new Set((out.addons ?? []).filter((a): a is AddonId => ADDON_IDS.includes(a as AddonId)))];
     const summary = typeof out.summary === "string" ? out.summary.slice(0, 160) : "";
     return NextResponse.json({ base, addons, other: out.other === true, summary });
-  } catch {
+  } catch (err) {
+    console.error(`[estimate] ${model} failed:`, err instanceof Error ? err.message : err);
     return NextResponse.json({ error: "upstream" }, { status: 502 });
   } finally {
     clearTimeout(timer);
