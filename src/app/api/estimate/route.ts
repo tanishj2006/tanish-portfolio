@@ -7,9 +7,11 @@
 //
 // Needs GEMINI_API_KEY (server env). Without it this answers 503 and the
 // estimator falls back to its manual checklist. GEMINI_MODEL overrides the
-// model (default gemini-3.5-flash: the 2.5 models only serve accounts that
-// used them recently, so a new key gets refused). Abuse limits: 600 characters per idea, 6 requests per 10 minutes per
-// IP (best effort: per server instance), 10s timeout.
+// model (default gemini-3.5-flash; the 2.5 models only serve accounts that
+// used them recently, so a new key gets refused). When the model is busy
+// (503/429/slow) it falls back to gemini-3.5-flash-lite. Abuse limits: 600
+// characters per idea, 6 requests per 10 minutes per IP (best effort: per
+// server instance), 14s in total.
 
 import { NextResponse } from "next/server";
 import { ADDON_IDS, BASE_IDS, type AddonId, type BaseId } from "@/lib/estimate";
@@ -58,9 +60,31 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "length" }, { status: 400 });
   }
 
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+  const models = [...new Set([process.env.GEMINI_MODEL || "gemini-3.5-flash", "gemini-3.5-flash-lite"])];
+  const deadline = Date.now() + 14_000;
+
+  for (const model of models) {
+    const left = deadline - Date.now();
+    if (left < 2_000) break;
+    const r = await ask(key, model, idea, Math.min(8_000, left), true);
+    // A model that rejects the thinking setting gets one plain retry.
+    const res = !r.ok && r.status === 400 ? await ask(key, model, idea, Math.min(8_000, deadline - Date.now()), false) : r;
+    if (res.ok) return NextResponse.json(res.out);
+    console.error(`[estimate] ${model} -> ${res.status}: ${res.reason}`);
+    // Busy, rate limited or slow: try the lighter model. Anything else (bad key) won't improve.
+    if (![0, 429, 500, 503, 504].includes(res.status)) {
+      return NextResponse.json({ error: "upstream", status: res.status }, { status: 502 });
+    }
+  }
+  return NextResponse.json({ error: "upstream", status: 503 }, { status: 502 });
+}
+
+type Picks = { base: BaseId; addons: AddonId[]; other: boolean; summary: string };
+type Answer = { ok: true; out: Picks } | { ok: false; status: number; reason: string };
+
+async function ask(key: string, model: string, idea: string, ms: number, think: boolean): Promise<Answer> {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 10_000);
+  const timer = setTimeout(() => ctrl.abort(), ms);
   try {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -73,6 +97,8 @@ export async function POST(req: Request) {
           contents: [{ role: "user", parts: [{ text: idea }] }],
           generationConfig: {
             temperature: 0,
+            // A classification needs no long reasoning; this keeps it fast.
+            ...(think ? { thinkingConfig: { thinkingLevel: "low" } } : {}),
             responseMimeType: "application/json",
             responseSchema: {
               type: "OBJECT",
@@ -88,25 +114,23 @@ export async function POST(req: Request) {
         }),
       },
     );
-    if (!res.ok) {
-      // Log Google's reason (never the key) so a failure is visible in Vercel logs.
-      console.error(`[estimate] ${model} -> ${res.status}: ${(await res.text()).slice(0, 400)}`);
-      return NextResponse.json({ error: "upstream", status: res.status }, { status: 502 });
-    }
+    // Google's reason only, never the key.
+    if (!res.ok) return { ok: false, status: res.status, reason: (await res.text()).slice(0, 300) };
     const data = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
+      candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
     };
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+    const parts = data.candidates?.[0]?.content?.parts ?? [];
+    const text = parts.find((p) => !p.thought && p.text)?.text ?? "";
     const out = JSON.parse(text) as { base?: string; addons?: string[]; other?: boolean; summary?: string };
 
     // Trust nothing: keep only known values.
     const base = BASE_IDS.includes(out.base as BaseId) ? (out.base as BaseId) : "other";
     const addons = [...new Set((out.addons ?? []).filter((a): a is AddonId => ADDON_IDS.includes(a as AddonId)))];
     const summary = typeof out.summary === "string" ? out.summary.slice(0, 160) : "";
-    return NextResponse.json({ base, addons, other: out.other === true, summary });
+    return { ok: true, out: { base, addons, other: out.other === true, summary } };
   } catch (err) {
-    console.error(`[estimate] ${model} failed:`, err instanceof Error ? err.message : err);
-    return NextResponse.json({ error: "upstream" }, { status: 502 });
+    const reason = err instanceof Error ? err.message : String(err);
+    return { ok: false, status: 0, reason };
   } finally {
     clearTimeout(timer);
   }
