@@ -67,3 +67,6 @@ build.log
 
 # Scratch previews from Claude sessions
 /Claude outputs/
+
+# Original photo (source for scripts/make-portrait.py); kept locally, not published
+/assets/me/cutout.png
