@@ -235,10 +235,14 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     else document.documentElement.style.overflow = "clip";
   }, []);
 
+  // Always clear the fallback lock, Lenis or not. stop() can run before Lenis
+  // exists (a child's effect runs before this provider's, e.g. the intro on
+  // first load) and lock the page with overflow: clip; by the time start()
+  // runs Lenis does exist. Clearing only Lenis left that lock in place, which
+  // froze native touch scrolling on phones (Lenis drives the wheel, not touch).
   const start = useCallback(() => {
-    const lenis = lenisRef.current;
-    if (lenis) lenis.start();
-    else document.documentElement.style.removeProperty("overflow");
+    lenisRef.current?.start();
+    document.documentElement.style.removeProperty("overflow");
   }, []);
 
   // --- in-page anchors -----------------------------------------------------
