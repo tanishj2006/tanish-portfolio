@@ -303,8 +303,37 @@ export default function Lab({ archive = ARCHIVE_NAMES }: { archive?: string[] })
       const onLeave = () => {
         m.inside = false;
       };
-      const onClick = () => {
-        if (star >= 0 && names.current[star]) window.open(repoUrl(names.current[star]), "_blank", "noopener");
+      // Mouse: the star under the cursor opens. Touch has no hover, so the
+      // first tap names a star (the loop shows its label) and a second tap on
+      // the same star opens it.
+      let tapped = -1;
+      const onClick = (e: MouseEvent) => {
+        const type = (e as PointerEvent).pointerType;
+        if (!type || type === "mouse") {
+          if (star >= 0 && names.current[star]) window.open(repoUrl(names.current[star]), "_blank", "noopener");
+          return;
+        }
+        const geo = geos[home];
+        const scene = scenes[home];
+        if (!geo || !scene?.hit) return;
+        const r = sc.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        const s = Math.pow(Z, state.p - home);
+        const i = scene.hit(geo.px + (x - geo.px) / s, geo.py + (y - geo.py) / s);
+        if (i < 0) {
+          tapped = -1;
+          m.inside = false;
+          return;
+        }
+        if (i === tapped && names.current[i]) {
+          window.open(repoUrl(names.current[i]), "_blank", "noopener");
+          return;
+        }
+        tapped = i;
+        m.x = x;
+        m.y = y;
+        m.inside = true;
       };
       sc.addEventListener("pointermove", onMove);
       sc.addEventListener("pointerleave", onLeave);
@@ -412,6 +441,7 @@ export default function Lab({ archive = ARCHIVE_NAMES }: { archive?: string[] })
               </h3>
               <p className="text-body text-slate">
                 {String(archive.length).padStart(2, "0")} {lab.archive.line} <span className="on-mouse">{lab.archive.hint}</span>
+                <span className="on-touch">{lab.archive.touchHint}</span>
               </p>
               <ul className="sr-only">
                 {archive.map((r) => (

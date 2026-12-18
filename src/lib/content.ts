@@ -114,8 +114,9 @@ export const lab = {
     code: "EXP-05 · Archive",
     title: "Everything else",
     line: "repositories on GitHub.",
-    // Mouse only: the Lab's stars answer to hover, which phones don't have.
+    // The stars answer to hover with a mouse, to taps on a touch screen.
     hint: "Hover a star to name it.",
+    touchHint: "Tap a star to name it, again to open.",
     href: "https://github.com/tanishj2006?tab=repositories",
   },
 };

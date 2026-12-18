@@ -808,6 +808,14 @@ html[data-theme="day"] .work-led[data-lit] {
     flex: 0 0 86%;
     scroll-snap-align: center;
   }
+  /* With Lenis driving touch, the deck takes sideways swipes only. Vertical
+     swipes go to Lenis and scroll the page; without this, Android handed a
+     vertical swipe to the deck, and Lenis's overscroll containment on
+     [data-lenis-prevent-*] kept it from reaching the page (stuck section). */
+  .lenis .work-deck {
+    touch-action: pan-x;
+    overscroll-behavior-y: auto;
+  }
   .work-card-slot {
     order: -1;
   }
