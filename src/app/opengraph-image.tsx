@@ -1,37 +1,47 @@
 // src/app/opengraph-image.tsx
 //
-// The share card, built from the same tokens as the site: void ground,
-// hairline grid, Syne masthead, mono metadata, one accent tick.
+// The share card (WhatsApp, LinkedIn, X, Slack): the hero in one frame.
+// Name and line on the left, the amber dot portrait on the right, on Night.
 //
-// Fonts are vendored as TTF in src/app/_og-fonts/ and read from disk at build
-// time. Two reasons they are not the files next/font already downloaded:
-// Satori (which next/og renders through) cannot parse WOFF2, which is all
-// next/font emits; and reading from disk means the build needs no network,
-// so a Google Fonts outage cannot fail a deploy.
+// Everything is read from disk at build time, so a deploy needs no network:
+//   _og-fonts/BricolageGrotesque-ExtraBold.ttf  npm run og:fonts (once, committed)
+//   _og-fonts/JetBrainsMono-Regular.ttf
+//   _og/portrait-dots.png                  python3 scripts/make-og-portrait.py
+// Satori (next/og) cannot read the WOFF2 files next/font serves, hence TTF.
+// If the Bricolage file is missing the card still builds, set in the mono.
 
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SITE } from "@/lib/site";
 
-export const alt = `${SITE.name} — ${SITE.jobTitle}`;
+export const alt = `${SITE.name}, ${SITE.jobTitle.toLowerCase()}. Built after dark. Shipped properly.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const VOID = "#080808";
-const CHALK = "#f5f5f5";
-const ASH = "#737373";
-const RULE = "#1c1c1c";
-const SIGNAL = "#ff3e00";
+const NIGHT = "#0B0A0F";
+const PAPER = "#F2EDE4";
+const MUTED = "#9C968C";
+const AMBER = "#FFB547";
 
-const fontPath = (name: string) =>
-  join(process.cwd(), "src/app/_og-fonts", name);
+const PORTRAIT = { width: 470, height: 786 };
+
+const file = (...p: string[]) => join(process.cwd(), "src/app", ...p);
 
 export default async function Image() {
-  const [syne, mono] = await Promise.all([
-    readFile(fontPath("Syne-ExtraBold.ttf")),
-    readFile(fontPath("JetBrainsMono-Regular.ttf")),
+  const [display, mono, portrait] = await Promise.all([
+    readFile(file("_og-fonts", "BricolageGrotesque-ExtraBold.ttf")).catch(() => null),
+    readFile(file("_og-fonts", "JetBrainsMono-Regular.ttf")),
+    readFile(file("_og", "portrait-dots.png")),
   ]);
+  if (!display) console.warn("[og] BricolageGrotesque-ExtraBold.ttf missing; run npm run og:fonts");
+
+  const label = {
+    fontFamily: "JetBrains Mono",
+    fontSize: 17,
+    letterSpacing: 3,
+    color: MUTED,
+  } as const;
 
   return new ImageResponse(
     (
@@ -40,111 +50,71 @@ export default async function Image() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          background: VOID,
-          padding: "56px 64px",
           position: "relative",
+          background: NIGHT,
+          fontFamily: "Bricolage",
+          color: PAPER,
         }}
       >
-        {/* Hairline grid — four verticals, drawn as absolutely positioned
-            1px rules because Satori has no border-image or repeating
-            background. */}
-        {[0.2, 0.4, 0.6, 0.8].map((f) => (
-          <div
-            key={f}
-            style={{
-              position: "absolute",
-              top: 0,
-              bottom: 0,
-              left: size.width * f,
-              width: 1,
-              background: RULE,
-            }}
-          />
-        ))}
+        <img
+          src={`data:image/png;base64,${portrait.toString("base64")}`}
+          width={PORTRAIT.width}
+          height={PORTRAIT.height}
+          alt=""
+          style={{ position: "absolute", right: 36, top: 34 }}
+        />
 
-        {/* Masthead */}
         <div
           style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            borderBottom: `1px solid ${RULE}`,
-            paddingBottom: 20,
-          }}
-        >
-          <div
-            style={{
-              fontFamily: "JetBrains Mono",
-              fontSize: 20,
-              letterSpacing: 3.4,
-              color: CHALK,
-            }}
-          >
-            TANISH JAIN // ENG
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 14,
-              fontFamily: "JetBrains Mono",
-              fontSize: 18,
-              letterSpacing: 3.4,
-              color: ASH,
-            }}
-          >
-            <div style={{ width: 9, height: 9, background: SIGNAL }} />
-            MUMBAI, IN
-          </div>
-        </div>
-
-        {/* Name, set as the card's subject. Syne ExtraBold runs about 1.2em
-            per capital, so the longest line here ("TANISH", 6 characters)
-            needs roughly 6 x 1.2 x 132 = 950px inside a 1072px column.
-            nowrap makes that a guarantee rather than a hope. */}
-        <div
-          style={{
+            position: "absolute",
+            left: 72,
+            top: 64,
+            bottom: 60,
+            width: 640,
             display: "flex",
             flexDirection: "column",
-            fontFamily: "Syne",
-            fontSize: 132,
-            lineHeight: 0.86,
-            letterSpacing: -5.5,
-            color: CHALK,
-          }}
-        >
-          <span style={{ whiteSpace: "nowrap" }}>TANISH</span>
-          <span style={{ whiteSpace: "nowrap", display: "flex" }}>
-            JAIN<span style={{ color: SIGNAL }}>.</span>
-          </span>
-        </div>
-
-        {/* Metadata rule */}
-        <div
-          style={{
-            display: "flex",
             justifyContent: "space-between",
-            alignItems: "center",
-            borderTop: `1px solid ${RULE}`,
-            paddingTop: 20,
-            fontFamily: "JetBrains Mono",
-            fontSize: 18,
-            letterSpacing: 3,
-            color: ASH,
           }}
         >
-          <div>FULL-STACK DEVELOPER</div>
-          <div>SELECTED WORK / THE STACK / CONTACT</div>
-          <div style={{ color: CHALK }}>V2.0.0</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 14, ...label }}>
+            <div style={{ width: 9, height: 9, borderRadius: 9, background: AMBER }} />
+            BASED IN MUMBAI · WORKING WORLDWIDE
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ fontSize: 100, lineHeight: 1, letterSpacing: -3, whiteSpace: "nowrap" }}>
+              Tanish Jain
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                marginTop: 26,
+                fontSize: 46,
+                lineHeight: 1.08,
+                letterSpacing: -1,
+              }}
+            >
+              <span>Built after dark.</span>
+              <span style={{ display: "flex" }}>
+                <span style={{ color: AMBER }}>Shipped</span>&nbsp;properly.
+              </span>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "baseline", gap: 28 }}>
+            <div style={{ display: "flex", fontSize: 34, letterSpacing: -0.5 }}>
+              tanish<span style={{ color: AMBER }}>.</span>dev
+            </div>
+            <div style={label}>FULL-STACK DEVELOPER</div>
+          </div>
         </div>
       </div>
     ),
     {
       ...size,
       fonts: [
-        { name: "Syne", data: syne, style: "normal", weight: 800 },
+        ...(display ? [{ name: "Bricolage", data: display, style: "normal" as const, weight: 800 as const }] : []),
         { name: "JetBrains Mono", data: mono, style: "normal", weight: 400 },
       ],
     },

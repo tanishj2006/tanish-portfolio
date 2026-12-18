@@ -1,218 +1,104 @@
-# ⚡ TJ. — Full-Stack Systems & Editorial Portfolio (v2.0)
+# tanish.dev
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.2-black?style=flat-square&logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.2-black?style=flat-square&logo=react)](https://react.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-black?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
-[![GSAP](https://img.shields.io/badge/GSAP-3.14-green?style=flat-square&logo=greensock)](https://greensock.com/gsap/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+The portfolio of **Tanish Jain**, full-stack developer. Based in Mumbai, working worldwide.
 
-An editorial, brutalist, and high-performance developer portfolio built with **Next.js 16**, **React 19**, **Tailwind CSS v4**, **GSAP**, and **Lenis**. Architected with frame-locked digital craft, fluid typography, zero layout shifts, and real-time client telemetry.
+**[tanishj.dev](https://tanishj.dev)** · [All work](https://tanishj.dev/work) · [LinkedIn](https://www.linkedin.com/in/tanish-jain-7b37032bb) · [Email](mailto:tanishj52@gmail.com)
 
-[Live Demo](https://tanishj.dev/) · [Work Archive](https://tanishj.dev/work) · [LinkedIn](https://www.linkedin.com/in/tanish-jain-7b37032bb) · [GitHub](https://github.com/tanishj2006)
+[![tanish.dev: Built after dark. Shipped properly.](https://tanishj.dev/opengraph-image)](https://tanishj.dev)
 
----
+Built with Next.js 16, React 19, Tailwind CSS v4, GSAP and Lenis. Night by default, Day on a switch.
 
-## 🏛️ The v2 Architecture: An Editorial Transformation
+## What's on it
 
-Version 2 retires legacy portfolio tropes (heavy 3D canvas blobs, glassmorphism, multi-stop gradients, and pill radii) in favor of a **typeset, brutalist-minimal editorial experience** organized across five structured acts:
+| Section | What it does |
+| --- | --- |
+| **Hero** | My photo redrawn as amber dots on a canvas; they scatter under the cursor. First visits get a short "lights on" intro where the dots burst out of a single point. |
+| **How I work** | A pinned statement. An amber "thread" dot leaves here and travels through the page, docking in later sections. |
+| **Selected work** | A card deck of five projects. Each opens a case study (`/work/[slug]`) through a curtain transition. |
+| **The Lab** | Experiments and hackathons on a pinned, scrolling timeline, each with its own canvas dot scene. |
+| **About** | An ID card hanging on a rope. Drag it, swing it, flip it. |
+| **Currently** | A ticker and my latest public GitHub commit (refreshed every 10 minutes). |
+| **Contact** | A timeline estimator (pick a project type and add-ons, see the weeks as dots) that fills in the inquiry form, plus email and WhatsApp. |
 
+Also:
+
+- **`/work`**: the archive. Every public repo, live from the GitHub API, drawn as a constellation with one star per repo.
+- **⌘K / Ctrl K**: a command palette to jump anywhere. A right-click menu has the same shortcuts.
+- **Night / Day** themes, switched with a View Transition.
+- **Sound**: small UI sounds synthesised with Web Audio (no audio files). Off until you turn it on.
+- **Accessibility**: respects reduced motion (no intro, no smooth scroll, no scrubbing), keyboard focus scrolls pinned sections into view, and every colour pair meets 4.5:1.
+
+## Stack
+
+| | |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Server Components, ISR), React 19, TypeScript |
+| Styling | Tailwind CSS v4 (CSS-first tokens in `globals.css`) |
+| Motion | GSAP 3 + ScrollTrigger, Lenis smooth scroll on the GSAP ticker |
+| Graphics | Canvas 2D for every dot scene, `next/og` for the share image |
+| Data | GitHub REST API (repos, latest commit), Web3Forms (contact form) |
+| Fonts | Bricolage Grotesque, Inter, JetBrains Mono (`next/font`) |
+| Hosting | Vercel, with Vercel Analytics |
+
+## Run it locally
+
+Needs Node.js 20 or newer.
+
+```bash
+git clone https://github.com/tanishj2006/tanish-portfolio.git
+cd tanish-portfolio
+npm install
+cp .env.example .env.local   # optional, see below
+npm run dev                  # http://localhost:3000
 ```
-┌──────────────────────────────────────────────────────────────┐
-│  ACT I   — INTRO           Full-dvh masthead, live IST time, │
-│                            availability ping & spec card     │
-├──────────────────────────────────────────────────────────────┤
-│  ACT II  — HOW I WORK      Pinned manifesto scrubbed         │
-│                            word-by-word with zero repaint    │
-├──────────────────────────────────────────────────────────────┤
-│  ACT III — SELECTED WORKS  Sticky card deck of real systems  │
-│                            + live /work GitHub archive trigger│
-├──────────────────────────────────────────────────────────────┤
-│  INTERSTITIAL              Infinite CSS ticker + CURRENTLY   │
-├──────────────────────────────────────────────────────────────┤
-│  ACT IV  — THE STACK       Inverted bone ledger & real-time  │
-│                            <SystemsStatus /> terminal        │
-├──────────────────────────────────────────────────────────────┤
-│  ACT V   — CONTACT         Monumental headline, inquiry form │
-│                            & social matrix                   │
-└──────────────────────────────────────────────────────────────┘
-```
 
----
+Everything runs without any keys. Without them, the contact form falls back to opening your email app, and GitHub data uses the unauthenticated rate limit (with a static fallback list).
 
-## ✨ Key Features & The Five Acts
+### Environment variables
 
-### 1. Act I — Intro (Hero Masthead)
-- **Authored Typography:** Fluid headline (`FULL STACK / SYSTEMS.`) revealed from behind hairline-clipped masks without mid-animation reflow.
-- **Technical Metadata Bar:** Real-time Indian Standard Time (IST) clock (`Asia/Kolkata`), live availability status, and build tag (`V2.0.0`).
-- **Right-Column Spec Card (`[SPEC // 01]`):** Hairline-framed technical specification panel with international orange corner ticks (`<CornerTicks />`) detailing disciplines, primary stack, and runtimes.
+| Name | Where | What for |
+| --- | --- | --- |
+| `NEXT_PUBLIC_WEB3FORMS_KEY` | public | Sends the contact form to my inbox |
+| `GITHUB_TOKEN` | server only | Higher GitHub API rate limit (fine-grained, public repos, read-only) |
+| `NEXT_PUBLIC_SITE_URL` | public | Canonical URL; defaults to `https://tanishj.dev` |
+| `NEXT_PUBLIC_GSC_TOKEN` | public, production | Google Search Console verification tag |
 
-### 2. Act II — How I Work (Manifesto)
-- **Pin & Opacity Scrub:** Viewport-pinned ScrollTrigger scrub revealing the engineering manifesto word-by-word. Opacity compositing ensures 60 FPS performance without triggering DOM repaints across the scrub frames.
-- **Graceful Accommodations:** Automatically renders as static full-contrast typography when `prefers-reduced-motion` or `prefers-contrast` is detected.
+`.env.example` explains each one.
 
-### 3. Act III — Selected Works (Production Projects)
-- **Sticky Stacking Deck:** Built with native CSS sticky (`motion-safe:sticky`) and GSAP scrubbed compression to avoid pin-spacer layout thrashing.
-- **Real Production Systems:**
-  - **Jay Laxmi Light House:** High-performance lighting catalogue engine with programmatic SEO, localized JSON-LD schema, and sub-second edge routing.
-  - **Ambika Cycle Stores:** Commercial retail storefront deployed on Zoho Commerce with variant taxonomies and custom styling layers.
-  - **JurisBridge AI:** Client-side PII scrubbing and automated entity redaction pipeline feeding Google Gemini legal analysis models.
-  - **Urban Incident Response:** Multimodal civic incident triage platform handling photos, voice notes, and GPS with geo-temporal deduplication.
-- **Archive Navigation Trigger:** Contextual trigger routing directly to the `/work` repository archive.
+## Scripts
 
-### 4. Interstitial — Marquee & CURRENTLY
-- **Pure CSS Marquee:** Seamless, infinite dual-track ticker loop running entirely on GPU compositing without JavaScript or resize listeners.
-- **Live Status Line:** Editorial `CURRENTLY` band highlighting active engineering focus.
+| Command | Does |
+| --- | --- |
+| `npm run dev` / `build` / `start` | The usual Next.js commands |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint:design` | Checks every file in `src/` against the design-token rules (`scripts/lint-design.mjs`) |
+| `npm run og:fonts` | Downloads the Bricolage TTF the share image needs (run once, commit the file) |
+| `python3 scripts/make-portrait.py` | Rebuilds the hero's dot data (`public/me/portrait.png`) from the photo |
+| `python3 scripts/make-og-portrait.py` | Rebuilds the share image's dot portrait |
+| `python3 scripts/make-icons.py` | Rebuilds the favicon, Apple touch icon and `favicon.ico` |
 
-### 5. Act IV — The Stack (Technical DNA)
-- **Inverted Bone Surface:** High-contrast `#f4f4f0` surface designed like an engineering specification sheet with hairline-divided rows.
-- **Zero-B.S. Ledger:** Replaces arbitrary percentage bars with verified disciplines, technologies, and exact system roles.
-- **Live Systems Terminal (`<SystemsStatus />`):** Hydration-safe client terminal reporting live client-side telemetry:
-  - React & Next.js versions
-  - Viewport dimensions & Device Pixel Ratio (DPR)
-  - Hardware concurrency / CPU thread count
-  - User motion preference (`no-preference` / `reduce`)
+The Python scripts need Pillow; `make-portrait.py` also needs OpenCV and NumPy.
 
-### 6. Act V — Contact (The Close)
-- **Monumental Headline:** Impactful `--text-mega` mask reveal (`LET'S TALK.`).
-- **Interactive Inquiry Form (`<InquiryForm />`):** Type selector (Freelance, Full-time, Collaboration, Something Else) and structured transmission handling.
-- **Micro-Interactions:** One-click email clipboard copy with visual feedback, hover-inverting social link matrix, and Lenis-powered "BACK TO TOP" smooth scroll.
-
-### 7. Deep Architecture: `/work` Archive & Branded 404
-- **Public Repository Ledger (`/work`):** Dynamic directory fetching public GitHub repositories via REST API with 1-hour Incremental Static Regeneration (ISR) and graceful fallback resilience against rate limits or offline builds.
-- **Zero-JS 404 (`/not-found`):** Fully branded server component error page featuring masked typography, accessible naming, and automatic `noindex` headers.
-
----
-
-## ⚡ Performance & Engineering Standards
-
-- **Zero Cumulative Layout Shift (CLS: 0):** Rigorously tested and verified across all viewport widths (360px mobile up to 2560px ultra-wide).
-- **Body-Mode Smooth Scrolling:** Lenis driven directly on the GSAP ticker without wrapping layout containers, keeping native `position: sticky` and `dvh` units intact.
-- **Monotonic Scroll-Spy:** Custom `IntersectionObserver` hook (`useActiveSection.ts`) tracking masthead sections smoothly without GSAP dependencies or scroll drift.
-- **Automated Design Linter (`npm run lint:design`):** Custom script (`scripts/lint-design.mjs`) mechanically barring outdated v1 patterns (glassmorphism, blob radii, glow orbs, multi-color gradients, ad-hoc gutters).
-- **Self-Hosted Variable Fonts:** Syne (display), Inter Tight (text), and JetBrains Mono (technical) loaded via `next/font` with zero render-blocking third-party network requests.
-- **Automated OpenGraph Generation:** Satori (`next/og`) dynamic share image rendering with vendored TTF fonts for deterministic, zero-dependency preview builds.
-- **Strict A11y (WCAG 2.1 AA):** Calibrated contrast on both dark (`#080808`) and inverted bone (`#f4f4f0`) surfaces, full keyboard navigation, and semantic ARIA labeling.
-
----
-
-## 🛠️ Tech Stack
-
-### Core Framework & Runtime
-- **Framework:** [Next.js 16](https://nextjs.org/) (App Router, Server Components)
-- **Library:** [React 19](https://react.dev/)
-- **Language:** [TypeScript 5](https://www.typescriptlang.org/)
-- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/) (CSS-first `@theme` design tokens)
-
-### Motion & Interaction
-- **Animation Engine:** [GSAP 3.14](https://greensock.com/gsap/) with [ScrollTrigger](https://greensock.com/scrolltrigger/)
-- **Smooth Scroll:** [Lenis 1.3](https://github.com/darkroomengineering/lenis)
-
-### Systems & Architecture
-- **Analytics & SEO:** `@vercel/analytics`, `next/og`, JSON-LD Structured Data
-- **Icons:** [Lucide React](https://lucide.dev/)
-- **Typefaces:** Syne, Inter Tight, JetBrains Mono
-
----
-
-## 📂 Project Structure
+## Project structure
 
 ```text
-tanish-portfolio/
-├── public/                     # Static icons and assets
-├── scripts/
-│   └── lint-design.mjs         # Mechanical v2 design token & rule linter
-├── src/
-│   ├── app/
-│   │   ├── _og-fonts/          # Vendored TTF fonts for Satori OG image generation
-│   │   ├── globals.css         # Tailwind v4 @theme design tokens, hairlines & type scales
-│   │   ├── layout.tsx          # Root layout, metadataBase, JSON-LD schema & grain overlay
-│   │   ├── not-found.tsx       # Branded zero-JS editorial 404 page
-│   │   ├── opengraph-image.tsx # Dynamic OpenGraph banner generator
-│   │   ├── page.tsx            # Main single-page application orchestrator (Acts I-V)
-│   │   ├── robots.ts           # Dynamic search engine crawler rules
-│   │   ├── sitemap.ts          # XML sitemap generator
-│   │   └── work/
-│   │       └── page.tsx        # /work public GitHub repository archive (ISR)
-│   ├── components/
-│   │   ├── layout/             # Global layout primitives (Grain, SkipLink)
-│   │   ├── providers/          # SmoothScroll (Lenis + GSAP ticker provider)
-│   │   ├── sections/           # Core page sections (Hero, Manifesto, Works, Currently, Stack, Outro)
-│   │   └── ui/                 # Reusable UI primitives (NavBar, SpecCard, SystemsStatus, InquiryForm, etc.)
-│   ├── hooks/
-│   │   ├── useActiveSection.ts # Monotonic IntersectionObserver scroll-spy
-│   │   └── useGSAPContext.ts   # Leak-free GSAP context and matchMedia lifecycle hook
-│   └── lib/
-│       ├── archive.ts          # GitHub REST API repository fetcher & static fallback
-│       ├── content.ts          # Centralized editorial copy, act metadata & social links
-│       ├── fonts.ts            # Variable font definitions via next/font
-│       ├── gsap.ts             # GSAP & ScrollTrigger registration helper
-│       ├── ledger.ts           # Act IV technical specification dataset
-│       ├── schema.ts           # JSON-LD Person and WebSite schema graph
-│       ├── site.ts             # Canonical URL resolution & metadata constants
-│       └── works.ts            # Act III featured works dataset & project narratives
-├── next.config.ts              # Next.js configuration
-├── package.json                # Dependencies and scripts
-└── tsconfig.json               # TypeScript compiler configuration
+src/
+├── app/                  routes: home, /work, /work/[slug], 404, sitemap, robots,
+│                         share image (opengraph-image.tsx) and icons
+├── components/
+│   ├── sections/         the home page sections, in page order
+│   ├── ui/               nav, dot portrait, estimator, form, palette, toggles…
+│   ├── archive/          /work: list, filters and the constellation
+│   ├── case/             case-study page pieces
+│   ├── layout/           footer, page curtain, skip link
+│   └── providers/        SmoothScroll (Lenis + GSAP ticker)
+├── hooks/                active section, GSAP context, platform
+└── lib/                  content and project data, GitHub fetchers, theme,
+                          sound, the thread dot, canvas scenes
+docs/redesign-v3.md       design system and decision log for this version
 ```
 
----
+## License
 
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 20+ installed
-- npm, pnpm, or bun
-
-### Local Development
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/tanishj2006/my-portfolio.git
-   cd my-portfolio
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-4. **Run Verification & Quality Checks:**
-   ```bash
-   # Run the mechanical v2 design-token linter
-   npm run lint:design
-
-   # Check TypeScript types
-   npm run typecheck
-
-   # Run ESLint
-   npm run lint
-
-   # Build for production
-   npm run build
-   ```
-
----
-
-## 👤 About the Author
-
-**Tanish Jain** is a full-stack engineer based in Mumbai, India, focused on high-throughput web platforms, distributed backends, and frame-locked digital craft.
-
-- **Portfolio:** [tanishj.dev](https://tanishj.dev/)
-- **GitHub:** [@tanishj2006](https://github.com/tanishj2006)
-- **LinkedIn:** [Tanish Jain](https://www.linkedin.com/in/tanish-jain-7b37032bb)
-- **Email:** [tanishj52@gmail.com](mailto:tanishj52@gmail.com)
-
----
-
-## 📄 License
-
-This project is open-source and available under the [MIT License](LICENSE).
-
-Crafted with 🤍 in Mumbai, IN.
+The code is [MIT](LICENSE). My photo, the case-study writing and project screenshots are mine and not covered by it; please don't reuse them.

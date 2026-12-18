@@ -64,3 +64,6 @@ Icon
 # Scratch screenshots written by the local browser test harness
 /.*.png
 build.log
+
+# Scratch previews from Claude sessions
+/Claude outputs/

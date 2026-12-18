@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "lint:design": "node scripts/lint-design.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "og:fonts": "node scripts/fetch-og-fonts.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
