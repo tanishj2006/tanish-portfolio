@@ -384,7 +384,9 @@ export default function About() {
 
         {/* ── The lanyard ────────────────────────────────────────────── */}
         <div className="md:col-span-6">
-          <div ref={stage} className="id-stage">
+          {/* Touch on the card stays native: a vertical swipe scrolls the page
+              (pan-y) and cancels the drag instead of fighting Lenis. */}
+          <div ref={stage} className="id-stage" data-lenis-prevent-touch>
             <svg aria-hidden="true" className="id-rope">
               <path ref={strap} className="id-strap" />
               <path ref={stitch} className="id-stitch" />

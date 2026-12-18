@@ -4,7 +4,7 @@
 // One continuous scroll story:
 //   1. Fall     one amber dot leaves the hero portrait (src/lib/thread.ts) and
 //               drops, on a scroll-scrubbed curve, onto the statement.
-//   2. Light    it lands with a soft ring. While the panel is pinned (desktop)
+//   2. Light    it lands with a soft ring. While the panel is pinned
 //               the statement fills word by word and a dot city along the
 //               bottom switches its windows on left to right, a beat behind
 //               the words so the eye reads first.
@@ -17,7 +17,7 @@
 // amber -> cream) and the statement drifts up ~24px over the pin.
 // (The earlier scroll-speed skew is kept at git tag `s2-skew`.)
 //
-// Mobile: no pin; the same story plays as a plain scrubbed reveal.
+// Phones: the same pin, a little shorter (150% vs 180% of the screen).
 // Reduced motion or prefers-contrast: more: everything static and fully lit,
 // no dot. All text is server-rendered.
 
@@ -89,26 +89,20 @@ export default function HowIWork() {
       const fillTl = gsap.timeline({
         // The city runs a beat behind the words.
         onUpdate: () => setSky((fillTl.progress() - 0.06) / 0.81),
-        scrollTrigger: desktop
-          ? {
-              trigger: root.current,
-              start: "top top",
-              end: "+=180%",
-              pin: panel.current,
-              pinSpacing: true,
-              pinType: "fixed",
-              anticipatePin: 1,
-              scrub: 0.6,
-              invalidateOnRefresh: true,
-            }
-          : {
-              trigger: panel.current,
-              start: "top 35%",
-              // Done before the dot leaves for the steps (list "top bottom").
-              end: "bottom bottom",
-              scrub: 0.6,
-              invalidateOnRefresh: true,
-            },
+        // Pinned at every width: the statement holds while its words light
+        // up (phones used to get an unpinned reveal, which read as the text
+        // simply scrolling past). The panel is exactly one screen tall.
+        scrollTrigger: {
+          trigger: root.current,
+          start: "top top",
+          end: desktop ? "+=180%" : "+=150%",
+          pin: panel.current,
+          pinSpacing: true,
+          pinType: "fixed",
+          anticipatePin: 1,
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+        },
       });
       // Filament: each word fades up while heating to amber, then cools to
       // cream. --heat drives a color-mix in CSS (.filament), so a theme
@@ -138,7 +132,7 @@ export default function HowIWork() {
       const fall = ScrollTrigger.create({
         trigger: root.current,
         start: "top 85%",
-        end: desktop ? "top top" : "top 35%",
+        end: "top top",
         invalidateOnRefresh: true,
       });
       const transit = ScrollTrigger.create({

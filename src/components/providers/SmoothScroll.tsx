@@ -107,10 +107,17 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
       // expo-out: fast departure, long settle. Matches --ease-editorial.
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      // Touch devices keep native inertia; smoothing it feels laggy and
-      // fights the platform's own overscroll.
-      syncTouch: false,
-      touchMultiplier: 1.6,
+      // Touch scrolling runs through Lenis too, so pins, scrubs and the
+      // thread dot move in the same frame as the page. With native touch
+      // scrolling (the old setting) iOS scrolls on its own thread: pins
+      // snapped, the dot stepped, and Safari's toolbar resized pinned panels
+      // mid-scroll. 1:1 with the finger, then a short glide.
+      syncTouch: true,
+      syncTouchLerp: 0.085,
+      touchMultiplier: 1,
+      // Elements that scroll by themselves (palette list, estimator lines)
+      // keep their own touch scrolling.
+      allowNestedScroll: true,
       wheelMultiplier: 1,
       autoRaf: false, // gsap.ticker drives it — see note 2 above.
       anchors: false, // handled below so offsets are ours to control.

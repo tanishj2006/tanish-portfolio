@@ -112,9 +112,22 @@ export default function Constellation({
       setTip(null);
       kick();
     };
-    const onClick = () => {
-      const i = hoverRef.current;
-      if (i >= 0 && urls[i]) window.open(urls[i], "_blank", "noopener");
+    // Mouse: the hovered star opens. Touch has no hover, so the first tap
+    // names a star and a second tap on the same star opens it.
+    const onClick = (e: MouseEvent) => {
+      const r = c.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      const i = scene.hit?.(x, y) ?? -1;
+      if (i < 0) return;
+      const touch = (e as PointerEvent).pointerType !== "mouse" && hoverRef.current !== i;
+      if (touch) {
+        hoverRef.current = i;
+        setTip({ x, y, name: names[i] });
+        kick();
+        return;
+      }
+      if (urls[i]) window.open(urls[i], "_blank", "noopener");
     };
     c.addEventListener("pointermove", onMove);
     c.addEventListener("pointerleave", onLeave);

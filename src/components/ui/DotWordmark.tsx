@@ -87,6 +87,17 @@ export default function DotWordmark({ text }: { text: string }) {
         o.fillStyle = "#fff";
         o.fillText(text.slice(dotAt + 1), bx + o.measureText(".").width, H * 0.78);
       }
+      // Keep every "i" an i. On phones a dot row is ~5px, taller than the
+      // gap between the i's dot and its stem, so the two merged into an "l".
+      // Clear a band just above the x-height across each i, at least one
+      // full dot row tall (it only trims the bottom of the dot).
+      const xh = o.measureText("x").actualBoundingBoxAscent;
+      const gap = step * 1.2;
+      for (let k = text.indexOf("i"); k >= 0; k = text.indexOf("i", k + 1)) {
+        const ix = o.measureText(text.slice(0, k)).width;
+        o.clearRect(ix, H * 0.78 - xh * 1.02 - gap, o.measureText("i").width, gap);
+      }
+
       const data = o.getImageData(0, 0, cols, rows).data;
       const xs: number[] = [];
       const ys: number[] = [];

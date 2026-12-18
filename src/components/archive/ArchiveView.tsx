@@ -164,7 +164,8 @@ export default function ArchiveView({ repos, works, live }: { repos: Repo[]; wor
             <div className="archive-sky">
               <Constellation names={names} urls={urls} lit={lit} />
               <p className="numeric text-label-sm text-ash tracking-eyebrow-wide uppercase">
-                {total} stars · hover one to name it
+                {total} stars · <span className="on-mouse">hover one to name it</span>
+                <span className="on-touch">tap one to name it, again to open</span>
               </p>
             </div>
           </aside>

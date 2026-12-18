@@ -291,6 +291,9 @@ export default function Works({ archiveCount }: { archiveCount?: number }) {
         <div
           ref={deck}
           className="work-deck gutter flex-1"
+          // Phones: sideways swipes scroll the deck natively; Lenis keeps
+          // vertical ones.
+          data-lenis-prevent-horizontal
           onScroll={(e) => {
             const el = e.currentTarget;
             const item = el.querySelector<HTMLElement>("[data-work]");

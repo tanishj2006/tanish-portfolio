@@ -113,7 +113,9 @@ export const lab = {
   archive: {
     code: "EXP-05 · Archive",
     title: "Everything else",
-    line: "repositories on GitHub. Hover a star to name it.",
+    line: "repositories on GitHub.",
+    // Mouse only: the Lab's stars answer to hover, which phones don't have.
+    hint: "Hover a star to name it.",
     href: "https://github.com/tanishj2006?tab=repositories",
   },
 };

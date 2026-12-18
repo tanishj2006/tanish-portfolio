@@ -411,7 +411,7 @@ export default function Lab({ archive = ARCHIVE_NAMES }: { archive?: string[] })
                 <span data-lab-end aria-hidden="true" className="ml-[0.14em] inline-block size-[10px]" />
               </h3>
               <p className="text-body text-slate">
-                {String(archive.length).padStart(2, "0")} {lab.archive.line}
+                {String(archive.length).padStart(2, "0")} {lab.archive.line} <span className="on-mouse">{lab.archive.hint}</span>
               </p>
               <ul className="sr-only">
                 {archive.map((r) => (

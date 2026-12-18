@@ -5,6 +5,12 @@
 // choice is remembered. Browsers only allow audio after a click or key, so a
 // remembered "on" waits for the first interaction before anything plays.
 //
+// Phones: a touch only counts as that interaction when the finger lifts
+// (touchend / pointerup / click), never on pointerdown, and iOS pauses the
+// context after an app switch or a call ("suspended" / "interrupted"). So any
+// effect that finds the context asleep re-arms the unlock for the next tap.
+// iPhone's silent switch still mutes web audio, as it does UI sounds.
+//
 //   sound.enabled / set(on) / toggle() / subscribe(fn)    the switch
 //   sound.tock() switch() shimmer() whoosh() hum(p) level()
 //         flap() clink() ping() pop() chime()             the effects
@@ -47,7 +53,11 @@ function ensure(): AudioContext | null {
 }
 
 function live(): AudioContext | null {
-  if (!enabled || !ctx || ctx.state !== "running") return null;
+  if (!enabled) return null;
+  if (!ctx || ctx.state !== "running") {
+    armForGesture();
+    return null;
+  }
   return ctx;
 }
 
@@ -102,21 +112,36 @@ function emit() {
 async function wake() {
   const c = ensure();
   if (!c) return;
-  if (c.state !== "running") await c.resume().catch(() => undefined);
+  if (c.state !== "running") {
+    // resume() has to start inside the gesture, so call it before anything
+    // else. Older iOS also wants a sound started in that same gesture: one
+    // silent sample does it.
+    const resumed = c.resume().catch(() => undefined);
+    try {
+      const b = c.createBufferSource();
+      b.buffer = c.createBuffer(1, 1, c.sampleRate);
+      b.connect(c.destination);
+      b.start(0);
+    } catch {}
+    await resumed;
+  }
+  // Still asleep (the gesture didn't count): try again on the next one.
+  if (c.state !== "running" && enabled) armForGesture();
 }
 
+// Events that count as a user gesture for audio on every browser. Touch
+// counts on release, so pointerdown alone never unlocks a phone.
+const GESTURES = ["pointerup", "touchend", "click", "keydown"] as const;
 let armed = false;
 function armForGesture() {
   if (armed || typeof window === "undefined") return;
   armed = true;
   const go = () => {
-    window.removeEventListener("pointerdown", go);
-    window.removeEventListener("keydown", go);
+    GESTURES.forEach((ev) => window.removeEventListener(ev, go, true));
     armed = false;
     if (enabled) void wake();
   };
-  window.addEventListener("pointerdown", go, { once: true });
-  window.addEventListener("keydown", go, { once: true });
+  GESTURES.forEach((ev) => window.addEventListener(ev, go, { capture: true, passive: true }));
 }
 
 export const sound = {
@@ -132,7 +157,12 @@ export const sound = {
     document.addEventListener("visibilitychange", () => {
       if (!ctx) return;
       if (document.hidden) void ctx.suspend();
-      else if (enabled) void wake();
+      // Back on the page: a phone won't resume without a gesture, so wait
+      // for the next tap (desktop browsers usually resume right away).
+      else if (enabled) {
+        void ctx.resume().catch(() => undefined);
+        armForGesture();
+      }
     });
     emit();
   },
